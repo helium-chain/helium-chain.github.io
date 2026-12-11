@@ -285,7 +285,7 @@
       </span>
 
 </div>
-  </header> <aside id="toc-container" class="toc-container wide">
+  </header> <aside id="toc-container" class="toc-container">
     <div class="toc">
         <details  open>
             <summary accesskey="c" title="(Alt + C)">
@@ -347,18 +347,12 @@
     let activeElement;
     let elements;
     window.addEventListener('DOMContentLoaded', function (event) {
-        checkTocPosition();
-
         elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
          
          activeElement = elements[0];
          const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
          document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
      }, false);
-
-    window.addEventListener('resize', function(event) {
-        checkTocPosition();
-    }, false);
 
     window.addEventListener('scroll', () => {
         
@@ -379,20 +373,6 @@
          })
      }, false);
 
-    const main = parseInt(getComputedStyle(document.body).getPropertyValue('--article-width'), 10);
-    const toc = parseInt(getComputedStyle(document.body).getPropertyValue('--toc-width'), 10);
-    const gap = parseInt(getComputedStyle(document.body).getPropertyValue('--gap'), 10);
-
-    function checkTocPosition() {
-        const width = document.body.scrollWidth;
-
-        if (width - main - (toc * 2) - (gap * 4) > 0) {
-            document.getElementById("toc-container").classList.add("wide");
-        } else {
-            document.getElementById("toc-container").classList.remove("wide");
-        }
-    }
-
     function getOffsetTop(element) {
         if (!element.getClientRects().length) {
             return 0;
@@ -402,6 +382,7 @@
         return rect.top + win.pageYOffset;   
     }
 </script>
+
   <div class="post-content"><ol>
 <li>跟在defer后面的函数调用不会立刻执行，像是被注册到了当前函数中，等到当前函数返回之前按照先进后出（First In Last Out）顺序调用所有注册的函数。</li>
 <li>defer后出现多次调用，只针对最后那个函数会被延迟。比如 <strong>defer fn()()</strong>，fn()返回一个闭包函数。</li>

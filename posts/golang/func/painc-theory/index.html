@@ -287,7 +287,7 @@
       </span>
 
 </div>
-  </header> <aside id="toc-container" class="toc-container wide">
+  </header> <aside id="toc-container" class="toc-container">
     <div class="toc">
         <details  open>
             <summary accesskey="c" title="(Alt + C)">
@@ -329,18 +329,12 @@
     let activeElement;
     let elements;
     window.addEventListener('DOMContentLoaded', function (event) {
-        checkTocPosition();
-
         elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
          
          activeElement = elements[0];
          const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
          document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
      }, false);
-
-    window.addEventListener('resize', function(event) {
-        checkTocPosition();
-    }, false);
 
     window.addEventListener('scroll', () => {
         
@@ -361,20 +355,6 @@
          })
      }, false);
 
-    const main = parseInt(getComputedStyle(document.body).getPropertyValue('--article-width'), 10);
-    const toc = parseInt(getComputedStyle(document.body).getPropertyValue('--toc-width'), 10);
-    const gap = parseInt(getComputedStyle(document.body).getPropertyValue('--gap'), 10);
-
-    function checkTocPosition() {
-        const width = document.body.scrollWidth;
-
-        if (width - main - (toc * 2) - (gap * 4) > 0) {
-            document.getElementById("toc-container").classList.add("wide");
-        } else {
-            document.getElementById("toc-container").classList.remove("wide");
-        }
-    }
-
     function getOffsetTop(element) {
         if (!element.getClientRects().length) {
             return 0;
@@ -384,6 +364,7 @@
         return rect.top + win.pageYOffset;   
     }
 </script>
+
   <div class="post-content"><ol>
 <li>只有在 defer 函数中调用 recover() 函数才有效，因为发生 panic 之后只有 defer 函数能够得到执行。</li>
 <li>Go 语言在设计上保证所有的 defer 函数都能够得到调用，所以适合用 defer 来释放资源，即使发生 panic 也不会造成资源泄露。</li>

@@ -286,7 +286,7 @@
       </span>&nbsp;|&nbsp;<a href="https://golang.google.cn/doc/modules/developing" rel="noopener noreferrer" target="_blank">Golang官方文档</a>
 
 </div>
-  </header> <aside id="toc-container" class="toc-container wide">
+  </header> <aside id="toc-container" class="toc-container">
     <div class="toc">
         <details  open>
             <summary accesskey="c" title="(Alt + C)">
@@ -321,18 +321,12 @@
     let activeElement;
     let elements;
     window.addEventListener('DOMContentLoaded', function (event) {
-        checkTocPosition();
-
         elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
          
          activeElement = elements[0];
          const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
          document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
      }, false);
-
-    window.addEventListener('resize', function(event) {
-        checkTocPosition();
-    }, false);
 
     window.addEventListener('scroll', () => {
         
@@ -353,20 +347,6 @@
          })
      }, false);
 
-    const main = parseInt(getComputedStyle(document.body).getPropertyValue('--article-width'), 10);
-    const toc = parseInt(getComputedStyle(document.body).getPropertyValue('--toc-width'), 10);
-    const gap = parseInt(getComputedStyle(document.body).getPropertyValue('--gap'), 10);
-
-    function checkTocPosition() {
-        const width = document.body.scrollWidth;
-
-        if (width - main - (toc * 2) - (gap * 4) > 0) {
-            document.getElementById("toc-container").classList.add("wide");
-        } else {
-            document.getElementById("toc-container").classList.remove("wide");
-        }
-    }
-
     function getOffsetTop(element) {
         if (!element.getClientRects().length) {
             return 0;
@@ -376,6 +356,7 @@
         return rect.top + win.pageYOffset;   
     }
 </script>
+
   <div class="post-content"><ol>
 <li>您可以将相关包收集到模块中，然后发布模块供其他开发人员使用。本主题概述了开发和发布模块。</li>
 <li>为了支持开发、发布和使用模块，您可以使用：

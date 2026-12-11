@@ -279,7 +279,7 @@
       </span>
 
 </div>
-  </header> <aside id="toc-container" class="toc-container wide">
+  </header> <aside id="toc-container" class="toc-container">
     <div class="toc">
         <details  open>
             <summary accesskey="c" title="(Alt + C)">
@@ -305,18 +305,12 @@
     let activeElement;
     let elements;
     window.addEventListener('DOMContentLoaded', function (event) {
-        checkTocPosition();
-
         elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
          
          activeElement = elements[0];
          const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
          document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
      }, false);
-
-    window.addEventListener('resize', function(event) {
-        checkTocPosition();
-    }, false);
 
     window.addEventListener('scroll', () => {
         
@@ -337,20 +331,6 @@
          })
      }, false);
 
-    const main = parseInt(getComputedStyle(document.body).getPropertyValue('--article-width'), 10);
-    const toc = parseInt(getComputedStyle(document.body).getPropertyValue('--toc-width'), 10);
-    const gap = parseInt(getComputedStyle(document.body).getPropertyValue('--gap'), 10);
-
-    function checkTocPosition() {
-        const width = document.body.scrollWidth;
-
-        if (width - main - (toc * 2) - (gap * 4) > 0) {
-            document.getElementById("toc-container").classList.add("wide");
-        } else {
-            document.getElementById("toc-container").classList.remove("wide");
-        }
-    }
-
     function getOffsetTop(element) {
         if (!element.getClientRects().length) {
             return 0;
@@ -360,6 +340,7 @@
         return rect.top + win.pageYOffset;   
     }
 </script>
+
   <div class="post-content"><ul>
 <li>事务：是一组操作的集合，它是一个不可分割的工作单位，事务会把所有的操作作为一个整体一起向系统提交或撤销操作请求，即这些操作要么同时成功，要么同时失败。</li>
 <li>默认MySQL的事务是自动提交的，也就是说，当执行完一条DML语句时，MySQL会立即隐式的提交事务。</li>

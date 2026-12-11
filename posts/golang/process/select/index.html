@@ -286,7 +286,7 @@
       </span>
 
 </div>
-  </header> <aside id="toc-container" class="toc-container wide">
+  </header> <aside id="toc-container" class="toc-container">
     <div class="toc">
         <details  open>
             <summary accesskey="c" title="(Alt + C)">
@@ -323,18 +323,12 @@
     let activeElement;
     let elements;
     window.addEventListener('DOMContentLoaded', function (event) {
-        checkTocPosition();
-
         elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
          
          activeElement = elements[0];
          const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
          document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
      }, false);
-
-    window.addEventListener('resize', function(event) {
-        checkTocPosition();
-    }, false);
 
     window.addEventListener('scroll', () => {
         
@@ -355,20 +349,6 @@
          })
      }, false);
 
-    const main = parseInt(getComputedStyle(document.body).getPropertyValue('--article-width'), 10);
-    const toc = parseInt(getComputedStyle(document.body).getPropertyValue('--toc-width'), 10);
-    const gap = parseInt(getComputedStyle(document.body).getPropertyValue('--gap'), 10);
-
-    function checkTocPosition() {
-        const width = document.body.scrollWidth;
-
-        if (width - main - (toc * 2) - (gap * 4) > 0) {
-            document.getElementById("toc-container").classList.add("wide");
-        } else {
-            document.getElementById("toc-container").classList.remove("wide");
-        }
-    }
-
     function getOffsetTop(element) {
         if (!element.getClientRects().length) {
             return 0;
@@ -378,6 +358,7 @@
         return rect.top + win.pageYOffset;   
     }
 </script>
+
   <div class="post-content"><ol>
 <li><code>select</code>是<code>Go</code>中的一个控制结构，类似<code>switch</code>语句。</li>
 <li>主要作用是处理<strong>异步通道</strong>操作，所有情况都会涉及通信操作，主要用于<code>channel</code>操作。</li>
