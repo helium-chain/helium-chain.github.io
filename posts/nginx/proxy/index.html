@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -350,7 +350,7 @@
 <ol>
 <li>该指令用来设置被代理服务器地址，可以是主机名称、IP地址加端口号形式。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -367,7 +367,7 @@
 <td style="text-align:center">location</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li>URL:为要设置的被代理服务器地址，包含传输协议(<code>http</code>,<code>https://</code>)、主机名称或IP地址加端口号、URI等要素。</li>
 </ol>
@@ -397,7 +397,7 @@
 <ol>
 <li>该指令可以更改Nginx服务器接收到的客户端请求的请求头信息，然后将新的请求头发送给代理的服务器。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -414,7 +414,7 @@
 <td style="text-align:center">http、server、location</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-txt" data-lang="txt"><span class="line"><span class="cl">server {
 </span></span><span class="line"><span class="cl">    listen  8080;
 </span></span><span class="line"><span class="cl">    server_name localhost;
@@ -428,7 +428,7 @@
 <ol>
 <li>该指令是用来重置头信息中的&quot;Location&quot;和&quot;Refresh&quot;的值。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -445,7 +445,7 @@
 <td style="text-align:center">http、server、location</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-txt" data-lang="txt"><span class="line"><span class="cl">server {
 </span></span><span class="line"><span class="cl">    listen  8081;
 </span></span><span class="line"><span class="cl">    server_name localhost;
@@ -528,10 +528,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -564,16 +562,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

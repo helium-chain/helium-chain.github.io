@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -424,7 +424,7 @@
 <li>在MySQL5.5中引入了MDL，当对一张表进行增删改查的时候，加MDL读锁(共享)；当对表结构进行变更操作的时候，加MDL写锁(排他)。</li>
 <li>常见的SQL操作时，所添加的元数据锁：</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">&mdash;&mdash;&mdash;&mdash;&mdash;-对应Sql&mdash;&mdash;&mdash;&mdash;&mdash;-</th>
@@ -454,7 +454,7 @@
 <td style="text-align:left">与其他的MDL都互斥</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="7">
 <li>当执行SELECT、INSERT、UPDATE、DELETE等语句时，添加的是元数据共享锁（SHARED_READ/SHARED_WRITE），之间是兼容的。</li>
 <li>通过下面的SQL，来查看数据库中的元数据锁的情况：</li>
@@ -490,7 +490,7 @@
 </ul>
 </li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">当前锁类型\请求锁类型</th>
@@ -510,11 +510,11 @@
 <td style="text-align:center">冲突</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li>常见的SQL语句，在执行时，所加的行锁如下：</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">&mdash;&mdash;&mdash;&mdash;&mdash;-SQL&mdash;&mdash;&mdash;&mdash;&mdash;-</th>
@@ -554,7 +554,7 @@
 <td style="text-align:center">需要手动在SELECT之后加FOR UPDATE</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="3">
 <li>默认情况下，InnoDB在 REPEATABLE READ事务隔离级别运行，InnoDB使用next-key锁进行搜索和索引扫描，以防止幻读。
 <ul>
@@ -615,10 +615,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -651,16 +649,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

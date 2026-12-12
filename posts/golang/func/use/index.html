@@ -224,8 +224,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -1273,7 +1273,7 @@
 <li>它们有时候可以针对不同的类型进行操作。</li>
 <li>内置函数<code>make()</code>和<code>new()</code>都和内存分配相关，但也有差异。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th>内置函数</th>
@@ -1290,13 +1290,13 @@
 <td><code>new</code>用于值类型的<strong>内存分配</strong>，并且<strong>置为零值</strong>，<code>new(T)</code>分配类型<code>T</code>的零值并返回其地址，也就是指向类型<code>T</code>的指针</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="5">
 <li>内置函数<code>make()</code>用作于<code>slice</code>、<code>map</code>和<code>channel</code>三种数据类型时，参数及作用有些区别。</li>
 <li>make 函数原型：<strong><code>func make(t Type, size ...IntegerType) Type</code></strong></li>
 <li>new 函数原型：<strong><code>func new(Type) *Type</code></strong></li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th>T 的类型</th>
@@ -1336,7 +1336,7 @@
 <td><code>T</code>为通道类型，缓冲区容量为<code>n</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="8">
 <li>内置函数<code>make()</code>的实际使用举例</li>
 </ol>
@@ -1383,7 +1383,7 @@
 <li>len 函数原型：<strong><code>func len(v Type) int</code></strong></li>
 <li>cap 函数原型：<strong><code>func cap(v Type) int</code></strong></li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th>内置函数</th>
@@ -1428,7 +1428,7 @@
 <td>通道类型<code>s</code>的缓冲区容量</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><div class="chroma">
 <table class="lntable"><tr><td class="lntd">
 <pre tabindex="0" class="chroma"><code><span class="lnt"> 1
@@ -1803,10 +1803,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -1839,16 +1837,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

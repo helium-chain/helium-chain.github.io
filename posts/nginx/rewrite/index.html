@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -356,7 +356,7 @@
 <li>Nginx使用的是ngx_http_rewrite_module模块来解析和处理Rewrite功能的相关配置。</li>
 <li>Rewrite常用全局变量：</li>
 </ul>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">变量</th>
@@ -449,7 +449,7 @@
 <td style="text-align:center">变量中存储了当前请求的URI，并且携带请求参数，比如http://192.168.200.133/server?id=10&amp;name=zhangsan中的&rdquo;/server?id=10&amp;name=zhangsan&quot;</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="相关指令">相关指令<a hidden class="anchor" aria-hidden="true" href="#相关指令">#</a></h2>
 <h3 id="set指令">set指令<a hidden class="anchor" aria-hidden="true" href="#set指令">#</a></h3>
 <ol>
@@ -460,7 +460,7 @@
 </ul>
 </li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -477,12 +477,12 @@
 <td style="text-align:center">server、location、if</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="if指令">if指令<a hidden class="anchor" aria-hidden="true" href="#if指令">#</a></h3>
 <ol>
 <li>用来支持条件判断，并根据条件判断结果选择不同的Nginx配置。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -499,7 +499,7 @@
 <td style="text-align:center">server、location</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-txt" data-lang="txt"><span class="line"><span class="cl"># 1) $param 为空字符串或&#34;0&#34;，if都判断为false
 </span></span><span class="line"><span class="cl">if ($param){}
 </span></span><span class="line"><span class="cl">
@@ -528,7 +528,7 @@
 <li>与该指令处于同一作用域的Nginx配置中，位于它前面的指令配置生效，位于后面的指令配置无效。</li>
 <li>并且break还有另外一个功能就是终止当前的匹配并把当前的URI在本location进行重定向访问处理。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -545,7 +545,7 @@
 <td style="text-align:center">server、location、if</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-txt" data-lang="txt"><span class="line"><span class="cl">location /testbreak{
 </span></span><span class="line"><span class="cl">    default_type text/plain;
 </span></span><span class="line"><span class="cl">    set $username TOM;
@@ -567,7 +567,7 @@
 </ul>
 </li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -584,7 +584,7 @@
 <td style="text-align:center">server、location、if</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-txt" data-lang="txt"><span class="line"><span class="cl">location /testreturn {
 </span></span><span class="line"><span class="cl">    return 200 success;
 </span></span><span class="line"><span class="cl">}
@@ -604,7 +604,7 @@
 <ol>
 <li>通过正则表达式的使用来改变URI。可以同时存在一个或者多个指令，按照顺序依次对URL进行匹配和处理。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -621,7 +621,7 @@
 <td style="text-align:center">server、location、if</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li>regex参数：用来匹配URI的正则表达式。</li>
 <li>replacement参数：匹配成功后，用于替换URI中被截取内容的字符串。如果该字符串是以&quot;http://&ldquo;或者&quot;https://&ldquo;开头的，则不会继续向下对URI进行其他处理，而是直接返回重写后的URI给客户端。</li>
@@ -721,7 +721,7 @@
 <ol>
 <li>该指令配置是否开启URL重写日志的输出功能。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">语法</th>
@@ -738,7 +738,7 @@
 <td style="text-align:center">http、server、location、if</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li>开启后，URL重写的相关日志将以notice级别输出到error_log指令配置的日志文件汇总。</li>
 </ol>
@@ -827,10 +827,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -863,16 +861,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

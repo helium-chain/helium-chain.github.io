@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -522,7 +522,7 @@
 </span></span></span></code></pre></div><ol start="3">
 <li>PostgreSQL 提供了以下比较运算符。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -577,7 +577,7 @@
 <td style="text-align:center">job_id IN (‘AC_MGR’, ‘HR_REP’, ‘IT_PROG’)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">SELECT</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">first_name</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">last_name</span><span class="p">,</span><span class="w">
@@ -695,7 +695,7 @@
 </li>
 <li>对于 AND 运算符，只有当它两边的结果都为真时，最终结果才为真；否则最终结果为假，不返回结果。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center"></th>
@@ -724,7 +724,7 @@
 <td style="text-align:center">NULL</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="3">
 <li>查询返回薪水为 10000，并且姓氏为“King”的员工。</li>
 </ol>
@@ -742,7 +742,7 @@
 <li>OR（逻辑或）运算符的逻辑真值表如下：</li>
 <li>OR 逻辑或运算符只要有一个条件为真，结果就为真。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center"></th>
@@ -771,7 +771,7 @@
 <td style="text-align:center">NULL</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="3">
 <li>查询返回薪水为 10000，或者姓氏为“King”的员工。</li>
 </ol>
@@ -788,7 +788,7 @@
 <ol>
 <li>NOT（逻辑非） 运算符用于取反操作，它的逻辑真值表如下：</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center"></th>
@@ -809,7 +809,7 @@
 <td style="text-align:center">NULL</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <ol start="2">
 <li>注意，对于未知的 NULL 值，经过 NOT 处理之后仍然是未知值。</li>
 <li>除此之外， NOT 还可以结合前面介绍的运算符一起使用：
@@ -1738,10 +1738,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -1774,16 +1772,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

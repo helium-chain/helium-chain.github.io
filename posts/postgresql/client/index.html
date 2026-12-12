@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -610,7 +610,7 @@
 <ol>
 <li>在PostgreSQL的命令行工具psql中，元命令是指以反斜线（\）开头的命令，它们允许用户更高效、便捷地管理数据库。（通过<code>\?</code>查看使用文档）</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">&mdash;&mdash;&mdash;&mdash;&mdash;- 元命令 &mdash;&mdash;&mdash;&mdash;&mdash;-</th>
@@ -679,7 +679,7 @@
 <td style="text-align:center">将当前查询缓冲区发送到服务器，然后将查询输出（如果有的话）的每一行的每一列都要作为要执行的SQL语句处理，这对于自动化执行SQL语句很有用</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="连接数据库">连接数据库<a hidden class="anchor" aria-hidden="true" href="#连接数据库">#</a></h2>
 <ol>
 <li>使用 postgres 用户连接到本机 127.0.0.1 端口 5432 的 shoping 数据库。</li>
@@ -691,7 +691,7 @@
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">$ psql <span class="s2">&#34;host=localhost user=postgres password=123456 port=5432 dbname=shoping&#34;</span>
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl">$ psql postgresql://localhost:5432/shoping?user<span class="o">=</span>postgres
-</span></span></code></pre></div><table>
+</span></span></code></pre></div><div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">&mdash;&mdash;&mdash;&mdash;&mdash;- 连接元命令 &mdash;&mdash;&mdash;&mdash;&mdash;-</th>
@@ -716,7 +716,7 @@
 <td style="text-align:center">安全修改用户密码</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="查看当前连接信息">查看当前连接信息<a hidden class="anchor" aria-hidden="true" href="#查看当前连接信息">#</a></h3>
 <ol>
 <li>成功建立连接之后，可以使用元命令<code>\conninfo</code>查看当前连接信息。</li>
@@ -774,7 +774,7 @@
 <ul>
 <li>psql 提供了关于该工具的命令、选项、变量配置以及 SQL 语句的帮助信息。</li>
 </ul>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">帮助元命令</th>
@@ -799,7 +799,7 @@
 <td style="text-align:center">SQL命令的语法帮助，*表示所有命令</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="psql-命令帮助">psql 命令帮助<a hidden class="anchor" aria-hidden="true" href="#psql-命令帮助">#</a></h3>
 <ol>
 <li>使用<code>\?</code>或者<code>\? commands</code>命令可以获得所有反斜线命令的帮助。
@@ -1753,10 +1753,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -1789,16 +1787,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

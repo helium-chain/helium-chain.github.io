@@ -224,8 +224,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -379,7 +379,7 @@
 <li>适用于数值类型，运算结果类型与<strong>除数类型</strong>一致。（除数是浮点数结果为浮点数，除数为整数结果为整数）</li>
 <li>求余（<code>%</code>）运算结果符号与<strong>除数符号</strong>一致（除数是负数结果符号为负数）。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -432,8 +432,8 @@
 <td style="text-align:center"><code>a--</code></td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">变量</th>
@@ -474,12 +474,12 @@
 <td style="text-align:center">-2</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="关系运算符">关系运算符<a hidden class="anchor" aria-hidden="true" href="#关系运算符">#</a></h3>
 <ol>
 <li>双目运算符作比较，结果为布尔值。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -519,12 +519,12 @@
 <td style="text-align:center"><code>A &lt;= B</code> <code>true</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="逻辑运算符">逻辑运算符<a hidden class="anchor" aria-hidden="true" href="#逻辑运算符">#</a></h3>
 <ol>
 <li>双目运算符，处理左右布尔值。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -549,12 +549,12 @@
 <td style="text-align:center"><code>!true == false</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="位运算符">位运算符<a hidden class="anchor" aria-hidden="true" href="#位运算符">#</a></h3>
 <ol>
 <li>操作二进制数。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -583,8 +583,8 @@
 <td style="text-align:center">右移运算符，双目运算符。把右边的运算数的各位全部左移若干位</td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">变量1</th>
@@ -631,8 +631,8 @@
 <td style="text-align:center">1</td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">变量1</th>
@@ -655,9 +655,9 @@
 <td style="text-align:center">00000001</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="赋值运算符">赋值运算符<a hidden class="anchor" aria-hidden="true" href="#赋值运算符">#</a></h3>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -722,9 +722,9 @@
 <td style="text-align:center"><code>C |= 2</code> 等于 <code>C = C | 2</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="指针运算符">指针运算符<a hidden class="anchor" aria-hidden="true" href="#指针运算符">#</a></h3>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -744,9 +744,9 @@
 <td style="text-align:center"><code>*a</code> 是一个指针变量</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="go语言运算符汇总">Go语言运算符汇总<a hidden class="anchor" aria-hidden="true" href="#go语言运算符汇总">#</a></h3>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">运算符</th>
@@ -828,14 +828,14 @@
 <td style="text-align:center"></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="运算符优先级">运算符优先级<a hidden class="anchor" aria-hidden="true" href="#运算符优先级">#</a></h3>
 <ol>
 <li>一元运算符具有最高优先级。（<code>++</code>和<code>--</code>运算符是形成语句而不是表达式，所以他们不属于运算符层次结构，语句<code>*p++</code>与<code>(*p)++</code>相同）</li>
 <li>二元运算符有五个层次结构，如下优先级数字越大表示优先级越高。</li>
 <li>可以使用<code>()</code>来临时提高优先级。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">优先级</th>
@@ -864,7 +864,7 @@
 <td style="text-align:center"><code>||</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="特殊运算符">特殊运算符<a hidden class="anchor" aria-hidden="true" href="#特殊运算符">#</a></h2>
 <h3 id="位清除-">位清除 <code>&amp;^</code><a hidden class="anchor" aria-hidden="true" href="#位清除-">#</a></h3>
 <ol>
@@ -983,10 +983,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -1019,16 +1017,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>

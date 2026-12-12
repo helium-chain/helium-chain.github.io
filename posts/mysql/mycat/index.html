@@ -218,8 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="https://helium-chain.github.io/support" title="打赏">
-                    <span>🫶Help</span>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
                 </a>
             </li>
         </ul>
@@ -460,7 +460,7 @@
 <li>9066 端口支持命令。(通过：<strong>mysql -h localhost -uroot -P9066 -p123456</strong> 连接)</li>
 <li>以下介绍部分命令。更多通过：<strong>show @@help;</strong> 查看。</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">&mdash;&mdash;&mdash;&mdash;&mdash;-命令&mdash;&mdash;&mdash;&mdash;&mdash;-</th>
@@ -517,7 +517,7 @@
 <td style="text-align:left">慢 SQL 设置慢 SQL 的命令：reload @@sqlslow=5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="mycat配置">MyCat配置<a hidden class="anchor" aria-hidden="true" href="#mycat配置">#</a></h2>
 <h3 id="schemaxml">schema.xml<a hidden class="anchor" aria-hidden="true" href="#schemaxml">#</a></h3>
 <ol>
@@ -970,7 +970,7 @@
 </div><ol start="2">
 <li>主要配置MyCat中的系统配置(system)信息，对应的系统配置项及其含义，如下：</li>
 </ol>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">属性</th>
@@ -1090,7 +1090,7 @@
 <td style="text-align:left">定义MyCat的管理端口, 默认9066</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="mycat分片">MyCat分片<a hidden class="anchor" aria-hidden="true" href="#mycat分片">#</a></h2>
 <h3 id="垂直拆分">垂直拆分<a hidden class="anchor" aria-hidden="true" href="#垂直拆分">#</a></h3>
 <p><img loading="lazy" src="../images/mysql-036.png" alt=""  />
@@ -1101,7 +1101,7 @@
 </ol>
 <p><img loading="lazy" src="../images/mysql-037.png" alt=""  />
 </p>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">名称</th>
@@ -1131,7 +1131,7 @@
 <td style="text-align:center">3308</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="schemaxml-1">schema.xml<a hidden class="anchor" aria-hidden="true" href="#schemaxml-1">#</a></h4>
 <div class="highlight"><div class="chroma">
 <table class="lntable"><tr><td class="lntd">
@@ -1498,7 +1498,7 @@
 </p>
 <p><img loading="lazy" src="../images/mysql-038.png" alt=""  />
 </p>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">名称</th>
@@ -1528,7 +1528,7 @@
 <td style="text-align:center">3308</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="schemaxml-2">schema.xml<a hidden class="anchor" aria-hidden="true" href="#schemaxml-2">#</a></h4>
 <div class="highlight"><div class="chroma">
 <table class="lntable"><tr><td class="lntd">
@@ -2764,7 +2764,7 @@
 </ol>
 <p><img loading="lazy" src="../images/mysql-048.png" alt=""  />
 </p>
-<table>
+<div class="post-table-scroll"><table>
 <thead>
 <tr>
 <th style="text-align:center">名称</th>
@@ -2799,7 +2799,7 @@
 <td style="text-align:center">3309</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="master01">master01<a hidden class="anchor" aria-hidden="true" href="#master01">#</a></h3>
 <ol>
 <li>修改配置文件 /etc/my.cnf。</li>
@@ -3298,10 +3298,8 @@
         <span>Copyright © 2024 蜀ICP备2024091074号 <a href="#">heliu's blog</a>. All rights reserved</span>  
     
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
 </a>
 
 <script>
@@ -3334,16 +3332,31 @@
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
         }
-    };
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
 
 </script>
 <script>
