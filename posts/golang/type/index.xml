@@ -11,8 +11,8 @@
     </image>
     <generator>Hugo -- 0.128.2</generator>
     <language>zh</language>
-    <copyright>Copyright © 2024 蜀ICP备2024091074号 heliu&#39;s blog. All rights reserved</copyright>
-    <lastBuildDate>Sat, 22 Feb 2020 00:00:00 +0000</lastBuildDate>
+    <copyright>2026 Helium · 技术笔记与实践</copyright>
+    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://helium-chain.github.io/posts/golang/type/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>type</title>
@@ -20,6 +20,13 @@
       <pubDate>Sat, 22 Feb 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/type/typ/</guid>
       <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+    </item>
+    <item>
+      <title>类型别名</title>
+      <link>https://helium-chain.github.io/posts/golang/type/type-alias/</link>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/type/type-alias/</guid>
+      <description>从跨包迁移、API 重命名和业务 ID 入手，理解 Go 类型别名与类型定义的区别。</description>
     </item>
   </channel>
 </rss>

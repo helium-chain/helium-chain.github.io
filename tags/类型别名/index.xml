@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>类型别名 on Helium</title>
+    <link>https://helium-chain.github.io/tags/%E7%B1%BB%E5%9E%8B%E5%88%AB%E5%90%8D/</link>
+    <description>Recent content in 类型别名 on Helium</description>
+    <image>
+      <title>Helium</title>
+      <url>https://helium-chain.github.io/favicon-32x32.png</url>
+      <link>https://helium-chain.github.io/favicon-32x32.png</link>
+    </image>
+    <generator>Hugo -- 0.128.2</generator>
+    <language>zh</language>
+    <copyright>2026 Helium · 技术笔记与实践</copyright>
+    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://helium-chain.github.io/tags/%E7%B1%BB%E5%9E%8B%E5%88%AB%E5%90%8D/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>类型别名</title>
+      <link>https://helium-chain.github.io/posts/golang/type/type-alias/</link>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/type/type-alias/</guid>
+      <description>从跨包迁移、API 重命名和业务 ID 入手，理解 Go 类型别名与类型定义的区别。</description>
+    </item>
+  </channel>
+</rss>

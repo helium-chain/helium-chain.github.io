@@ -11,57 +11,15 @@
     </image>
     <generator>Hugo -- 0.128.2</generator>
     <language>zh</language>
-    <copyright>Copyright © 2024 蜀ICP备2024091074号 heliu&#39;s blog. All rights reserved</copyright>
-    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <copyright>2026 Helium · 技术笔记与实践</copyright>
+    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://helium-chain.github.io/tags/golang/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>sync.Pool</title>
-      <link>https://helium-chain.github.io/posts/golang/sync/pool/</link>
-      <pubDate>Sun, 14 Jul 2024 20:32:54 +0800</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/sync/pool/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
-    </item>
-    <item>
-      <title>sync.RwMutex</title>
-      <link>https://helium-chain.github.io/posts/golang/sync/rwmutex/</link>
-      <pubDate>Sun, 14 Jul 2024 15:53:47 +0800</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/sync/rwmutex/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
-    </item>
-    <item>
-      <title>sync.Once</title>
-      <link>https://helium-chain.github.io/posts/golang/sync/once/</link>
-      <pubDate>Sun, 14 Jul 2024 13:10:26 +0800</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/sync/once/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
-    </item>
-    <item>
-      <title>sync.Mutex</title>
-      <link>https://helium-chain.github.io/posts/golang/sync/mutex/</link>
-      <pubDate>Tue, 10 Mar 2020 17:42:36 +0800</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/sync/mutex/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
-    </item>
-    <item>
-      <title>type</title>
-      <link>https://helium-chain.github.io/posts/golang/type/typ/</link>
-      <pubDate>Sat, 22 Feb 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/type/typ/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
-    </item>
     <item>
       <title>Install Golang</title>
       <link>https://helium-chain.github.io/posts/golang/install/install/</link>
       <pubDate>Mon, 14 Jan 2019 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/install/install/</guid>
       <description>Go 软件安装。</description>
-    </item>
-    <item>
-      <title>sync.WaitGroup</title>
-      <link>https://helium-chain.github.io/posts/golang/sync/waitgroup/</link>
-      <pubDate>Mon, 13 Jul 2020 22:00:10 +0800</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/sync/waitgroup/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
     </item>
     <item>
       <title>内置类型</title>
@@ -244,6 +202,20 @@
       <pubDate>Sun, 28 Jun 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/publish-mod/</guid>
       <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+    </item>
+    <item>
+      <title>type</title>
+      <link>https://helium-chain.github.io/posts/golang/type/typ/</link>
+      <pubDate>Sat, 22 Feb 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/type/typ/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+    </item>
+    <item>
+      <title>类型别名</title>
+      <link>https://helium-chain.github.io/posts/golang/type/type-alias/</link>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/type/type-alias/</guid>
+      <description>从跨包迁移、API 重命名和业务 ID 入手，理解 Go 类型别名与类型定义的区别。</description>
     </item>
     <item>
       <title>数组使用</title>
@@ -482,6 +454,41 @@
       <pubDate>Sat, 20 Jul 2024 21:59:40 +0800</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/netpoll/epoll/</guid>
       <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+    </item>
+    <item>
+      <title>sync.Pool</title>
+      <link>https://helium-chain.github.io/posts/golang/sync/pool/</link>
+      <pubDate>Sun, 14 Jul 2024 20:32:54 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/sync/pool/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
+    </item>
+    <item>
+      <title>sync.RwMutex</title>
+      <link>https://helium-chain.github.io/posts/golang/sync/rwmutex/</link>
+      <pubDate>Sun, 14 Jul 2024 15:53:47 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/sync/rwmutex/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
+    </item>
+    <item>
+      <title>sync.Once</title>
+      <link>https://helium-chain.github.io/posts/golang/sync/once/</link>
+      <pubDate>Sun, 14 Jul 2024 13:10:26 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/sync/once/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
+    </item>
+    <item>
+      <title>sync.Mutex</title>
+      <link>https://helium-chain.github.io/posts/golang/sync/mutex/</link>
+      <pubDate>Tue, 10 Mar 2020 17:42:36 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/sync/mutex/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
+    </item>
+    <item>
+      <title>sync.WaitGroup</title>
+      <link>https://helium-chain.github.io/posts/golang/sync/waitgroup/</link>
+      <pubDate>Mon, 13 Jul 2020 22:00:10 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/sync/waitgroup/</guid>
+      <description>💥本文章所有相关go代码参考自go 1.18版本</description>
     </item>
   </channel>
 </rss>
