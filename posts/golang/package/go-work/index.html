@@ -7,7 +7,7 @@
 <meta name="robots" content="index, follow">
 <title>go.work 文件 | Helium</title>
 <meta name="keywords" content="golang, 包管理">
-<meta name="description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本">
+<meta name="description" content="Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。">
 <meta name="author" content="helium">
 <link rel="canonical" href="https://helium-chain.github.io/posts/golang/package/go-work/">
 <script defer src="/js/visit-counts.js" data-preview="false"></script>
@@ -74,18 +74,18 @@
   
 
 <meta property="og:title" content="go.work 文件" />
-<meta property="og:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本" />
+<meta property="og:description" content="Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://helium-chain.github.io/posts/golang/package/go-work/" />
 <meta property="og:image" content="https://helium-chain.github.io/favicon-32x32.png" />
 <meta property="article:section" content="posts" />
 <meta property="article:published_time" content="2020-04-23T00:00:00+00:00" />
-<meta property="article:modified_time" content="2020-04-23T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
+<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://helium-chain.github.io/favicon-32x32.png" />
 <meta name="twitter:title" content="go.work 文件"/>
-<meta name="twitter:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本"/>
+<meta name="twitter:description" content="Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。"/>
 
 
 <script type="application/ld+json">
@@ -126,15 +126,15 @@
   "@type": "BlogPosting",
   "headline": "go.work 文件",
   "name": "go.work 文件",
-  "description": "💥本文章所有相关go代码参考自go 1.18+版本",
+  "description": "Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。",
   "keywords": [
     "golang", "包管理"
   ],
-  "articleBody": " 工作区是磁盘上模块的集合，在运行最小版本选择(MVS)时用作根模块。 工作空间可以在go.work文件中声明，该文件指定工作空间中每个模块的模块目录的相对路径。 当不存在go.work文件时，工作区由包含当前目录的单个模块组成。 大多数与模块一起使用的go子命令在由当前工作空间确定的模块集上运行。 go mod init、go mod why、go mod edit、go mod tidy、go mod vendor和go get始终在单个主模块上运行。 命令首先检查-workfile标志来确定它是否在工作区上下文中。如果-workfile设置为off，则该命令将位于单模块上下文中。 如果它为空或未提供，该命令将搜索当前工作目录，然后是后续父目录，以查找文件go.work。如果找到一个文件，该命令将在它定义的工作空间中运行； 否则，工作区将仅包含包含工作目录的模块。如果-workfile命名以.work结尾的现有文件的路径，则将启用工作区模式。任何其他值都是错误。 go.work文件一般不传到git上，只是本地一个公共区文件。 go.work文件 工作空间由名为go.work，UTF-8编码文本文件定义。 go.work文件是面向行的。每行包含一个指令，由关键字和参数组成。 例如： go 1.18 use ./my/first/thing use ./my/second/thing replace example.com/bad/thing v1.4.5 =\u003e example.com/good/thing v1.4.5 与go.mod文件一样，可以从相邻行中分解出前导关键字来创建块。 use ( ./my/first/thing ./my/second/thing ) go命令提供了几个用于操作go.work文件的子命令。 go work init：创建新的go.work文件。 go work use：将模块目录添加到go.work文件中。 go work edit：执行低级编辑。 go work sync：将工作区构建列表同步到模块。 Go程序可以使用golang.org/x/mod/modfile包以编程方式进行相同的更改。 词汇元素 go.work文件中的词法元素的定义方式与go.mod文件完全相同。 语法 go.work语法在下面使用扩展巴科斯-瑙尔形式(EBNF)指定。有关EBNF语法的详细信息，请参阅Go语言规范中的符号部分。 1 2 3 4 GoWork = { Directive } . Directive = GoDirective | UseDirective | ReplaceDirective . 换行符(newline)、标识符(ident)和字符串(string)分别表示。 模块路径和版本用ModulePath和Version表示。模块路径和版本的指定方式与go.mod文件完全相同。 1 2 ModulePath = ident | string . /* see restrictions above */ Version = ident | string . /* see restrictions above */ go指令 有效的go.work文件中需要go指令。版本必须是有效的Go发行版本：一个正整数，后跟一个点和一个非负整数（例如，1.18、1.19）。 go指令指示go.work文件打算使用的go工具链版本。如果对go.work文件格式进行了更改，工具链的未来版本将根据其指示的版本解释文件。 一个go.work文件最多可以包含一个go指令。 1 2 GoDirective = \"go\" GoVersion newline . GoVersion = string | ident . /* valid release version; see above */ 示例： go 1.18 use指令 用户将磁盘上的模块添加到工作空间中的主要模块集。它的参数是包含模块的go.mod文件的目录的相对路径。 使用use指令不会添加包含在其参数目录的子目录中的模块。 这些模块可以通过包含其go.mod文件的目录添加到单独的使用指令中。 1 2 3 UseDirective = \"use\" ( UseSpec | \"(\" newline { UseSpec } \")\" newline ) . UseSpec = FilePath newline . FilePath = /* platform-specific relative or absolute file path */ 示例： use ./mymod // example.com/mymod use ( ../othermod ./subdir/thirdmod ) replace指令 与go.mod文件中的replace指令类似，go.work文件中的replace指令将模块的特定版本或模块的所有版本的内容替换为其他地方的内容。 go.work中的通配符替换会覆盖go.mod文件中特定于版本的替换。 go.work文件中的replace指令会覆盖工作区模块中相同模块或模块版本的任何替换。 1 2 3 4 ReplaceDirective = \"replace\" ( ReplaceSpec | \"(\" newline { ReplaceSpec } \")\" newline ) . ReplaceSpec = ModulePath [ Version ] \"=\u003e\" FilePath newline | ModulePath [ Version ] \"=\u003e\" ModulePath Version newline . FilePath = /* platform-specific relative or absolute file path */ 示例： replace golang.org/x/net v1.2.3 =\u003e example.com/fork/net v1.4.5 replace ( golang.org/x/net v1.2.3 =\u003e example.com/fork/net v1.4.5 golang.org/x/net =\u003e example.com/fork/net v1.4.5 golang.org/x/net v1.2.3 =\u003e ./fork/net golang.org/x/net =\u003e ./fork/net ) 错误的go.work 同时在use和replace指定相同的本地路径。同时指定./example。 go 1.18 use ( ./hello ./example ) replace ( github.com/link1st/example =\u003e ./example ) ",
-  "wordCount" : "272",
+  "articleBody": "什么是工作区 user-service 和 order-service 都依赖 common/logger。你修改了本地的日志格式，两个服务下次构建时会用哪份代码？先看当前命令加载了哪份 go.work，再看它把哪些模块列为主模块。\nGo 1.18 引入了工作区模式。一个工作区可以有多个主模块。Go 从这些模块的 go.mod 出发，合并依赖要求，为一次构建选择一组依赖版本。关闭工作区后，在某个服务目录中执行构建，Go 就从该服务自己的 go.mod 出发解析依赖。 Go 工作区参考\ngo.work 文件结构 假设三个模块放在同一个父目录中。每个模块都有自己的 go.mod，公共库里的 logger 是一个包。\nservices/ ├── go.work ├── common/ │ ├── go.mod # module example.com/common │ └── logger/ │ └── logger.go ├── user-service/ │ ├── go.mod # module example.com/user-service │ └── main.go └── order-service/ ├── go.mod # module example.com/order-service └── main.go 下面这份 services/go.work 适用于三个模块的最低 Go 版本都不超过 1.26.0 的情况。\ngo 1.26.0 use ( ./common ./user-service ./order-service ) go.work 是 UTF-8 文本文件。上面的 use 块等价于三条独立的 use 指令。服务代码仍然通过 import \"example.com/common/logger\" 引用日志包。Go 根据 common/go.mod 中的模块路径和包的子目录，找到本地的 common/logger。\n日常开发可以用 go work init 创建文件，用 go work use 添加模块，用 go work edit 调整指令。go work sync 会把选中的相关依赖版本同步回成员模块。Go 1.22 起还可以用 go work vendor 统一准备工作区的依赖副本。 Go 1.22 发布说明\nGo 如何查找工作区 假设当前目录是 services/user-service/。执行 go run . 时，Go 先检查环境变量 GOWORK，再决定是否向上查找文件。\n读取 GOWORK ├── off → 关闭工作区，按当前模块构建 ├── 指定绝对路径 → 读取指定的工作区文件，路径无效时报错 └── 未设置或为空 → 从当前目录逐级向上查找 go.work ├── 找到 → 使用最近的一份，读取 use 列表 └── 未找到 → 关闭工作区，按单模块规则查找 go.mod 如果 user-service/ 下也有一份 go.work，默认会先找到它。父目录的配置不会自动合并进来。遇到“明明加了本地模块，运行时却没用上”的情况，可以在服务目录中检查以下三项。\n# 查看实际加载的工作区文件 go env GOWORK # 查看当前目录所属模块的 go.mod go env GOMOD # 查看编译时使用的日志包源码目录 go list -f '{{.Dir}}' example.com/common/logger 最后一条命令应输出以 /services/common/logger 结尾的本地路径。如果结果在模块缓存中，检查工作区的 use 列表和公共库的 module 声明。 GOWORK 查找规则\n配置指令 go 指定最低版本 从 Go 1.21 起，工作区的 go 版本至少要达到所有成员模块声明的最高要求，也可以写补丁版本。例如下面三个模块可以共用 go 1.26.0 的工作区。\n模块 各自的 go.mod common go 1.18 user-service go 1.20 order-service go 1.26.0 同一次构建使用一套工具链，各模块保留自己的 go 声明。用新工具链联调通过后，仍需用模块承诺支持的旧工具链验证兼容性。 Go 版本要求\ntoolchain 建议使用的工具链 Go 1.21 起可以在 go.work 中指定首选工具链。例如团队要求最低版本为 1.26.0，日常开发推荐使用 1.26.1。\ngo 1.26.0 toolchain go1.26.1 在默认的 GOTOOLCHAIN=auto 下，如果默认工具链低于建议版本，Go 会尝试选择相应的工具链。默认工具链更高时，Go 会继续使用更高版本。可以运行 go version 确认当前目录实际选中的版本。 工具链选择规则\nuse 指定主模块 use 填写包含 go.mod 的目录，支持相对路径和绝对路径。相对路径以 go.work 所在目录 为基准。从 user-service/ 运行命令时，工作区中的 ./common 仍然指向 services/common/。\n如果 common/tools/ 有独立的 go.mod，它就是另一个模块。要同时联调它，需要额外写一条 use ./common/tools。普通的 logger/ 包则随 common 一起参与构建。\nreplace 替换依赖来源 use 决定哪些模块一起开发，replace 决定某个依赖从哪里读取。假设服务已经依赖 example.com/codec，可以按下表选择其中一种写法。\n替换范围 go.work 中的独立示例 指定版本，使用本地副本 replace example.com/codec v1.2.0 =\u003e ../codec 所有版本，使用本地副本 replace example.com/codec =\u003e ../codec 指定版本，使用另一个模块 replace example.com/codec v1.2.0 =\u003e example.com/fork/codec v1.4.0 所有版本，使用另一个模块 replace example.com/codec =\u003e example.com/fork/codec v1.4.0 左侧省略版本表示匹配所有版本。右侧使用本地目录时，目录中需要有 go.mod，路径后面省略版本号。右侧使用模块路径时需要指定版本。单独添加一条 replace 不会把新依赖加入模块图。 替换规则\ngodebug 设置兼容行为 Go 1.23 起，go.work 可以用 godebug 调整工作区内主程序和测试程序的默认兼容行为。例如，排查从 Go 1.22 升级后出现的行为变化时，可以让支持兼容设置的功能采用 Go 1.22 的默认值。编译程序时仍然使用当前选中的工具链。\ngodebug default=go1.22 工作区生效时，Go 忽略各成员 go.mod 中的 godebug 指令。如果程序在工作区内外表现不同，也要检查这项配置。各选项的适用版本见 Go 兼容性说明。\ngo.work.sum 的作用 文件 记录的内容 管理范围 go.mod 模块路径、Go 版本要求、依赖及替换规则等 单个模块 go.sum 下载的模块内容及其 go.mod 文件的校验值 单个模块 go.work 共同开发的模块目录、工作区版本和替换规则等 整个工作区 go.work.sum 工作区需要、但各成员 go.sum 合起来仍然缺少的校验值 整个工作区 例如，联调时选中了一个新依赖版本，现有的 go.sum 都缺少它的校验值。Go 可以把需要补充的校验值写进 go.work.sum。如果只使用本地模块和标准库，可能一直看不到这个文件。\n个人跨仓库联调通常将 go.work 和 go.work.sum 留在本地。团队固定一起开发多个模块时，可以共享工作区配置，并在 CI 中单独测试需要独立发布的模块。 工作区文件管理建议\n工作区如何解析依赖 多个主模块 假设两个服务都导入 example.com/common/logger，同时还依赖第三方模块 example.com/codec。构建时可以按下图理解两类依赖的来源。\nuser-service ──┐ ├── 导入 example.com/common/logger order-service ──┘ └── use ./common → 读取本地 common/logger user-service ── 要求 codec v1.2.0 ──┐ ├── MVS → 选中 codec v1.5.0 order-service ── 要求 codec v1.5.0 ──┘ 可以从 services/ 目录查看主模块列表和选中的依赖。第二条命令适用于已经引入 codec 的项目。\n# 列出工作区中的主模块及其本地目录 go list -m -f '{{.Path}} {{.Dir}}' # 查看指定依赖的选中版本和替换信息 go list -m -json example.com/codec 最小版本选择（MVS） 假设 user-service 要求 codec v1.2.0，order-service 要求 codec v1.5.0。如果整个依赖图中没有更高要求，工作区会选中 v1.5.0，即满足所有最低要求的最小版本。\n即使仓库已经发布 v1.9.0，本次构建也不会仅因为有新版本就自动升级。如果另一个间接依赖要求 v1.6.0，选择结果才会相应提高到 v1.6.0。\n这解释了为什么 user-service/go.mod 明明写着 v1.2.0，联调时却用上了 v1.5.0。希望把选中的相关依赖版本写回成员模块时，再执行 go work sync。 MVS 算法\nreplace 的优先级 假设两个服务在各自的 go.mod 中，把同一依赖替换到了不同目录。\n// user-service/go.mod replace example.com/codec =\u003e ../codec-a // order-service/go.mod replace example.com/codec =\u003e ../codec-b 单独构建时，各服务使用自己的规则。一起构建时，两个主模块对同一依赖给出了互相冲突的来源。可以删除冲突规则，或者在 services/go.work 中统一指定联调时使用的副本。\n// services/go.work replace example.com/codec =\u003e ./codec-a 工作区的替换规则优先于成员模块中相应的规则。即使成员的 go.mod 只替换了某个特定版本，go.work 中匹配所有版本的规则也会覆盖它。关闭工作区后，两个服务各自的替换规则重新生效。\n常见配置错误 现象 原因和处理方式 cannot load module ... listed in go.work 检查 use 路径和目标目录的 go.mod，用 go work edit -dropuse=目录 移除失效条目 module ... requires go \u003e= ... 检查工具链和各模块的最低版本，使用满足要求的工具链运行 go work use 更新工作区 conflicting replacements 检查相同模块及版本是否指向多个目标，统一替换规则 workspace module ... is replaced at all versions 工作区主模块又被 go.work 做了全版本替换，联调本地模块时通常保留 use 即可 go mod vendor cannot be run in workspace mode Go 1.22+ 在工作区根目录执行 go work vendor，或在单个模块里运行 GOWORK=off go mod vendor 例如，已写入 use ./common，又添加 replace example.com/common =\u003e ../another-common，即使两个目录不同也会报错。Go 检查的是左侧模块是否为工作区主模块，以及规则是否覆盖了它的所有版本。\n文件语法与词法元素 语法 go.work 和 go.mod 沿用相同的词法规则。文件中的 // 表示行注释，多个同类的 use 或 replace 指令可以写进括号块中。\n展开查看 go.work 的简化 EBNF 语法 下面只展示指令结构，省略了换行、注释和块内的分隔规则。[ ] 表示可选，{ } 表示可以重复。\nGoWork = { Directive } . Directive = Go | Toolchain | Use | Replace | Godebug . Go = \"go\" GoVersion . Toolchain = \"toolchain\" ToolchainName . Use = \"use\" ( FilePath | \"(\" { FilePath } \")\" ) . Replace = \"replace\" ( ReplaceSpec | \"(\" { ReplaceSpec } \")\" ) . ReplaceSpec = ModulePath [ Version ] \"=\u003e\" ( FilePath | ModulePath Version ) . Godebug = \"godebug\" ( Setting | \"(\" { Setting } \")\" ) . Setting = Key \"=\" Value . 编写工具时可以使用 golang.org/x/mod/modfile 的 ParseWork 解析文件。日常操作可查阅 go work 命令详解，完整的本地联调步骤见工作区使用。\n",
+  "wordCount" : "655",
   "inLanguage": "zh",
   "image": "https://helium-chain.github.io/favicon-32x32.png","datePublished": "2020-04-23T00:00:00Z",
-  "dateModified": "2020-04-23T00:00:00Z",
+  "dateModified": "2026-12-14T00:00:00Z",
   "author":[{
     "@type": "Person",
     "name": "helium"
@@ -240,7 +240,7 @@
       go.work 文件
     </h1>
     <div class="post-description">
-      💥本文章所有相关go代码参考自go 1.18&#43;版本
+      Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。
     </div>
     <div class="post-meta">
 
@@ -253,19 +253,19 @@
 
 
 
-<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-04-23</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2020-04-23</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-04-23</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2026-12-14</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text" style="user-select: text;">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" style="user-select: text;"></path>
     <polyline points="14 2 14 8 20 8" style="user-select: text;"></polyline>
     <line x1="16" y1="13" x2="8" y2="13" style="user-select: text;"></line>
     <line x1="16" y1="17" x2="8" y2="17" style="user-select: text;"></line>
     <polyline points="10 9 9 9 8 9" style="user-select: text;"></polyline>
-</svg><span>272字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>655字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="12" r="9"></circle>
     <polyline points="12 7 12 12 15 15"></polyline>
-</svg><span>2分钟</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>4分钟</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="7" r="4"></circle>
@@ -294,22 +294,47 @@
 
             <div class="inner"><ul>
                     <li>
-                        <a href="#gowork%e6%96%87%e4%bb%b6" aria-label="go.work文件"><code>go.work</code>文件</a></li>
+                        <a href="#%e4%bb%80%e4%b9%88%e6%98%af%e5%b7%a5%e4%bd%9c%e5%8c%ba" aria-label="什么是工作区">什么是工作区</a></li>
                     <li>
-                        <a href="#%e8%af%8d%e6%b1%87%e5%85%83%e7%b4%a0" aria-label="词汇元素">词汇元素</a><ul>
+                        <a href="#gowork%e6%96%87%e4%bb%b6" aria-label="go.work 文件结构"><code>go.work</code> 文件结构</a></li>
+                    <li>
+                        <a href="#go-%e5%a6%82%e4%bd%95%e6%9f%a5%e6%89%be%e5%b7%a5%e4%bd%9c%e5%8c%ba" aria-label="Go 如何查找工作区">Go 如何查找工作区</a></li>
+                    <li>
+                        <a href="#%e9%85%8d%e7%bd%ae%e6%8c%87%e4%bb%a4" aria-label="配置指令">配置指令</a><ul>
                             
                     <li>
-                        <a href="#%e8%af%ad%e6%b3%95" aria-label="语法">语法</a></li>
+                        <a href="#go%e6%8c%87%e4%bb%a4" aria-label="go 指定最低版本"><code>go</code> 指定最低版本</a></li>
                     <li>
-                        <a href="#go%e6%8c%87%e4%bb%a4" aria-label="go指令"><code>go</code>指令</a></li>
+                        <a href="#toolchain-%e5%bb%ba%e8%ae%ae%e4%bd%bf%e7%94%a8%e7%9a%84%e5%b7%a5%e5%85%b7%e9%93%be" aria-label="toolchain 建议使用的工具链"><code>toolchain</code> 建议使用的工具链</a></li>
                     <li>
-                        <a href="#use%e6%8c%87%e4%bb%a4" aria-label="use指令"><code>use</code>指令</a></li>
+                        <a href="#use%e6%8c%87%e4%bb%a4" aria-label="use 指定主模块"><code>use</code> 指定主模块</a></li>
                     <li>
-                        <a href="#replace%e6%8c%87%e4%bb%a4" aria-label="replace指令"><code>replace</code>指令</a></li></ul>
+                        <a href="#replace%e6%8c%87%e4%bb%a4" aria-label="replace 替换依赖来源"><code>replace</code> 替换依赖来源</a></li>
+                    <li>
+                        <a href="#godebug-%e8%ae%be%e7%bd%ae%e5%85%bc%e5%ae%b9%e8%a1%8c%e4%b8%ba" aria-label="godebug 设置兼容行为"><code>godebug</code> 设置兼容行为</a></li></ul>
                     </li>
                     <li>
-                        <a href="#%e9%94%99%e8%af%af%e7%9a%84gowork" aria-label="错误的go.work">错误的<code>go.work</code></a>
+                        <a href="#goworksum-%e7%9a%84%e4%bd%9c%e7%94%a8" aria-label="go.work.sum 的作用"><code>go.work.sum</code> 的作用</a></li>
+                    <li>
+                        <a href="#%e5%b7%a5%e4%bd%9c%e5%8c%ba%e5%a6%82%e4%bd%95%e8%a7%a3%e6%9e%90%e4%be%9d%e8%b5%96" aria-label="工作区如何解析依赖">工作区如何解析依赖</a><ul>
+                            
+                    <li>
+                        <a href="#%e5%a4%9a%e4%b8%aa%e4%b8%bb%e6%a8%a1%e5%9d%97" aria-label="多个主模块">多个主模块</a></li>
+                    <li>
+                        <a href="#%e6%9c%80%e5%b0%8f%e7%89%88%e6%9c%ac%e9%80%89%e6%8b%a9mvs" aria-label="最小版本选择（MVS）">最小版本选择（MVS）</a></li>
+                    <li>
+                        <a href="#replace-%e7%9a%84%e4%bc%98%e5%85%88%e7%ba%a7" aria-label="replace 的优先级"><code>replace</code> 的优先级</a></li></ul>
                     </li>
+                    <li>
+                        <a href="#%e9%94%99%e8%af%af%e7%9a%84gowork" aria-label="常见配置错误">常见配置错误</a></li>
+                    <li>
+                        <a href="#%e8%af%8d%e6%b1%87%e5%85%83%e7%b4%a0" aria-label="文件语法与词法元素">文件语法与词法元素</a><ul>
+                            
+                    <li>
+                        <a href="#%e8%af%ad%e6%b3%95" aria-label="语法">语法</a>
+                    </li>
+                </ul>
+                </li>
                 </ul>
             </div>
         </details>
@@ -355,175 +380,237 @@
     }
 </script>
 
-  <div class="post-content"><ol>
-<li>工作区是磁盘上模块的集合，在运行最小版本选择(MVS)时用作根模块。</li>
-<li>工作空间可以在go.work文件中声明，该文件指定工作空间中每个模块的模块目录的相对路径。</li>
-<li>当不存在go.work文件时，工作区由包含当前目录的单个模块组成。</li>
-<li>大多数与模块一起使用的go子命令在由当前工作空间确定的模块集上运行。</li>
-<li><code>go mod init</code>、<code>go mod why</code>、<code>go mod edit</code>、<code>go mod tidy</code>、<code>go mod vendor</code>和<code>go get</code>始终在单个主模块上运行。</li>
-<li>命令首先检查<code>-workfile</code>标志来确定它是否在工作区上下文中。如果<code>-workfile</code>设置为<code>off</code>，则该命令将位于单模块上下文中。</li>
-<li>如果它为空或未提供，该命令将搜索当前工作目录，然后是后续父目录，以查找文件go.work。如果找到一个文件，该命令将在它定义的工作空间中运行；</li>
-<li>否则，工作区将仅包含包含工作目录的模块。如果<code>-workfile</code>命名以<code>.work</code>结尾的现有文件的路径，则将启用工作区模式。任何其他值都是错误。</li>
-<li>go.work文件一般不传到<code>git</code>上，只是本地一个公共区文件。</li>
-</ol>
-<h2 id="gowork文件"><code>go.work</code>文件<a hidden class="anchor" aria-hidden="true" href="#gowork文件">#</a></h2>
-<ol>
-<li>工作空间由名为go.work，<code>UTF-8</code>编码文本文件定义。</li>
-<li>go.work文件是面向行的。每行包含一个指令，由<strong>关键字</strong>和<strong>参数</strong>组成。 例如：</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">go 1.18
-
-use ./my/first/thing
-use ./my/second/thing
-
-replace example.com/bad/thing v1.4.5 =&gt; example.com/good/thing v1.4.5
-</code></pre><ol start="3">
-<li>与go.mod文件一样，可以从相邻行中分解出前导关键字来创建块。</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">use (
-    ./my/first/thing
-    ./my/second/thing
-)
-</code></pre><ol start="4">
-<li>go命令提供了几个用于操作go.work文件的子命令。
-<ul>
-<li><strong>go work init</strong>：创建新的go.work文件。</li>
-<li><strong>go work use</strong>：将模块目录添加到go.work文件中。</li>
-<li><strong>go work edit</strong>：执行低级编辑。</li>
-<li><strong>go work sync</strong>：将工作区构建列表同步到模块。</li>
-</ul>
-</li>
-<li>Go程序可以使用<code>golang.org/x/mod/modfile</code>包以编程方式进行相同的更改。</li>
-</ol>
-<h2 id="词汇元素">词汇元素<a hidden class="anchor" aria-hidden="true" href="#词汇元素">#</a></h2>
-<ol>
-<li>go.work文件中的词法元素的定义方式与go.mod文件完全相同。</li>
-</ol>
+  <div class="post-content"><h2 id="什么是工作区">什么是工作区<a hidden class="anchor" aria-hidden="true" href="#什么是工作区">#</a></h2>
+<p><code>user-service</code> 和 <code>order-service</code> 都依赖 <code>common/logger</code>。你修改了本地的日志格式，两个服务下次构建时会用哪份代码？先看当前命令加载了哪份 <code>go.work</code>，再看它把哪些模块列为主模块。</p>
+<p>Go 1.18 引入了工作区模式。一个工作区可以有多个<strong>主模块</strong>。Go 从这些模块的 <code>go.mod</code> 出发，合并依赖要求，为一次构建选择一组依赖版本。关闭工作区后，在某个服务目录中执行构建，Go 就从该服务自己的 <code>go.mod</code> 出发解析依赖。 <a href="https://go.dev/ref/mod#workspaces" target="_blank" rel="noopener">Go 工作区参考</a></p>
+<h2 id="gowork文件"><code>go.work</code> 文件结构<a hidden class="anchor" aria-hidden="true" href="#gowork文件">#</a></h2>
+<p>假设三个模块放在同一个父目录中。每个模块都有自己的 <code>go.mod</code>，公共库里的 <code>logger</code> 是一个包。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">services/
+</span></span><span class="line"><span class="cl">├── go.work
+</span></span><span class="line"><span class="cl">├── common/
+</span></span><span class="line"><span class="cl">│   ├── go.mod             # module example.com/common
+</span></span><span class="line"><span class="cl">│   └── logger/
+</span></span><span class="line"><span class="cl">│       └── logger.go
+</span></span><span class="line"><span class="cl">├── user-service/
+</span></span><span class="line"><span class="cl">│   ├── go.mod             # module example.com/user-service
+</span></span><span class="line"><span class="cl">│   └── main.go
+</span></span><span class="line"><span class="cl">└── order-service/
+</span></span><span class="line"><span class="cl">    ├── go.mod             # module example.com/order-service
+</span></span><span class="line"><span class="cl">    └── main.go
+</span></span></code></pre></div><p>下面这份 <code>services/go.work</code> 适用于三个模块的最低 Go 版本都不超过 1.26.0 的情况。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">go 1.26.0
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">use (
+</span></span><span class="line"><span class="cl">    ./common
+</span></span><span class="line"><span class="cl">    ./user-service
+</span></span><span class="line"><span class="cl">    ./order-service
+</span></span><span class="line"><span class="cl">)
+</span></span></code></pre></div><p><code>go.work</code> 是 UTF-8 文本文件。上面的 <code>use</code> 块等价于三条独立的 <code>use</code> 指令。服务代码仍然通过 <code>import &quot;example.com/common/logger&quot;</code> 引用日志包。Go 根据 <code>common/go.mod</code> 中的模块路径和包的子目录，找到本地的 <code>common/logger</code>。</p>
+<p>日常开发可以用 <code>go work init</code> 创建文件，用 <code>go work use</code> 添加模块，用 <code>go work edit</code> 调整指令。<code>go work sync</code> 会把选中的相关依赖版本同步回成员模块。Go 1.22 起还可以用 <code>go work vendor</code> 统一准备工作区的依赖副本。 <a href="https://go.dev/doc/go1.22#go-command" target="_blank" rel="noopener">Go 1.22 发布说明</a></p>
+<h2 id="go-如何查找工作区">Go 如何查找工作区<a hidden class="anchor" aria-hidden="true" href="#go-如何查找工作区">#</a></h2>
+<p>假设当前目录是 <code>services/user-service/</code>。执行 <code>go run .</code> 时，Go 先检查环境变量 <code>GOWORK</code>，再决定是否向上查找文件。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">读取 GOWORK
+</span></span><span class="line"><span class="cl">├── off             → 关闭工作区，按当前模块构建
+</span></span><span class="line"><span class="cl">├── 指定绝对路径     → 读取指定的工作区文件，路径无效时报错
+</span></span><span class="line"><span class="cl">└── 未设置或为空     → 从当前目录逐级向上查找 go.work
+</span></span><span class="line"><span class="cl">    ├── 找到        → 使用最近的一份，读取 use 列表
+</span></span><span class="line"><span class="cl">    └── 未找到      → 关闭工作区，按单模块规则查找 go.mod
+</span></span></code></pre></div><p>如果 <code>user-service/</code> 下也有一份 <code>go.work</code>，默认会先找到它。父目录的配置不会自动合并进来。遇到“明明加了本地模块，运行时却没用上”的情况，可以在服务目录中检查以下三项。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看实际加载的工作区文件</span>
+</span></span><span class="line"><span class="cl">go env GOWORK
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看当前目录所属模块的 go.mod</span>
+</span></span><span class="line"><span class="cl">go env GOMOD
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看编译时使用的日志包源码目录</span>
+</span></span><span class="line"><span class="cl">go list -f <span class="s1">&#39;{{.Dir}}&#39;</span> example.com/common/logger
+</span></span></code></pre></div><p>最后一条命令应输出以 <code>/services/common/logger</code> 结尾的本地路径。如果结果在模块缓存中，检查工作区的 <code>use</code> 列表和公共库的 <code>module</code> 声明。 <a href="https://go.dev/ref/mod#workspaces" target="_blank" rel="noopener">GOWORK 查找规则</a></p>
+<h2 id="配置指令">配置指令<a hidden class="anchor" aria-hidden="true" href="#配置指令">#</a></h2>
+<h3 id="go指令"><code>go</code> 指定最低版本<a hidden class="anchor" aria-hidden="true" href="#go指令">#</a></h3>
+<p>从 Go 1.21 起，工作区的 <code>go</code> 版本至少要达到所有成员模块声明的最高要求，也可以写补丁版本。例如下面三个模块可以共用 <code>go 1.26.0</code> 的工作区。</p>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>各自的 <code>go.mod</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>common</code></td>
+<td><code>go 1.18</code></td>
+</tr>
+<tr>
+<td><code>user-service</code></td>
+<td><code>go 1.20</code></td>
+</tr>
+<tr>
+<td><code>order-service</code></td>
+<td><code>go 1.26.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>同一次构建使用一套工具链，各模块保留自己的 <code>go</code> 声明。用新工具链联调通过后，仍需用模块承诺支持的旧工具链验证兼容性。 <a href="https://go.dev/doc/toolchain#config" target="_blank" rel="noopener">Go 版本要求</a></p>
+<h3 id="toolchain-建议使用的工具链"><code>toolchain</code> 建议使用的工具链<a hidden class="anchor" aria-hidden="true" href="#toolchain-建议使用的工具链">#</a></h3>
+<p>Go 1.21 起可以在 <code>go.work</code> 中指定首选工具链。例如团队要求最低版本为 1.26.0，日常开发推荐使用 1.26.1。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">go 1.26.0
+</span></span><span class="line"><span class="cl">toolchain go1.26.1
+</span></span></code></pre></div><p>在默认的 <code>GOTOOLCHAIN=auto</code> 下，如果默认工具链低于建议版本，Go 会尝试选择相应的工具链。默认工具链更高时，Go 会继续使用更高版本。可以运行 <code>go version</code> 确认当前目录实际选中的版本。 <a href="https://go.dev/doc/toolchain#select" target="_blank" rel="noopener">工具链选择规则</a></p>
+<h3 id="use指令"><code>use</code> 指定主模块<a hidden class="anchor" aria-hidden="true" href="#use指令">#</a></h3>
+<p><code>use</code> 填写包含 <code>go.mod</code> 的目录，支持相对路径和绝对路径。相对路径以 <strong><code>go.work</code> 所在目录</strong> 为基准。从 <code>user-service/</code> 运行命令时，工作区中的 <code>./common</code> 仍然指向 <code>services/common/</code>。</p>
+<p>如果 <code>common/tools/</code> 有独立的 <code>go.mod</code>，它就是另一个模块。要同时联调它，需要额外写一条 <code>use ./common/tools</code>。普通的 <code>logger/</code> 包则随 <code>common</code> 一起参与构建。</p>
+<h3 id="replace指令"><code>replace</code> 替换依赖来源<a hidden class="anchor" aria-hidden="true" href="#replace指令">#</a></h3>
+<p><code>use</code> 决定哪些模块一起开发，<code>replace</code> 决定某个依赖从哪里读取。假设服务已经依赖 <code>example.com/codec</code>，可以按下表选择<strong>其中一种</strong>写法。</p>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>替换范围</th>
+<th><code>go.work</code> 中的独立示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指定版本，使用本地副本</td>
+<td><code>replace example.com/codec v1.2.0 =&gt; ../codec</code></td>
+</tr>
+<tr>
+<td>所有版本，使用本地副本</td>
+<td><code>replace example.com/codec =&gt; ../codec</code></td>
+</tr>
+<tr>
+<td>指定版本，使用另一个模块</td>
+<td><code>replace example.com/codec v1.2.0 =&gt; example.com/fork/codec v1.4.0</code></td>
+</tr>
+<tr>
+<td>所有版本，使用另一个模块</td>
+<td><code>replace example.com/codec =&gt; example.com/fork/codec v1.4.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>左侧省略版本表示匹配所有版本。右侧使用本地目录时，目录中需要有 <code>go.mod</code>，路径后面省略版本号。右侧使用模块路径时需要指定版本。单独添加一条 <code>replace</code> 不会把新依赖加入模块图。 <a href="https://go.dev/ref/mod#go-work-file-replace" target="_blank" rel="noopener">替换规则</a></p>
+<h3 id="godebug-设置兼容行为"><code>godebug</code> 设置兼容行为<a hidden class="anchor" aria-hidden="true" href="#godebug-设置兼容行为">#</a></h3>
+<p>Go 1.23 起，<code>go.work</code> 可以用 <code>godebug</code> 调整工作区内主程序和测试程序的默认兼容行为。例如，排查从 Go 1.22 升级后出现的行为变化时，可以让支持兼容设置的功能采用 Go 1.22 的默认值。编译程序时仍然使用当前选中的工具链。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">godebug default=go1.22
+</span></span></code></pre></div><p>工作区生效时，Go 忽略各成员 <code>go.mod</code> 中的 <code>godebug</code> 指令。如果程序在工作区内外表现不同，也要检查这项配置。各选项的适用版本见 <a href="https://go.dev/doc/godebug" target="_blank" rel="noopener">Go 兼容性说明</a>。</p>
+<h2 id="goworksum-的作用"><code>go.work.sum</code> 的作用<a hidden class="anchor" aria-hidden="true" href="#goworksum-的作用">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>记录的内容</th>
+<th>管理范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go.mod</code></td>
+<td>模块路径、Go 版本要求、依赖及替换规则等</td>
+<td>单个模块</td>
+</tr>
+<tr>
+<td><code>go.sum</code></td>
+<td>下载的模块内容及其 <code>go.mod</code> 文件的校验值</td>
+<td>单个模块</td>
+</tr>
+<tr>
+<td><code>go.work</code></td>
+<td>共同开发的模块目录、工作区版本和替换规则等</td>
+<td>整个工作区</td>
+</tr>
+<tr>
+<td><code>go.work.sum</code></td>
+<td>工作区需要、但各成员 <code>go.sum</code> 合起来仍然缺少的校验值</td>
+<td>整个工作区</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，联调时选中了一个新依赖版本，现有的 <code>go.sum</code> 都缺少它的校验值。Go 可以把需要补充的校验值写进 <code>go.work.sum</code>。如果只使用本地模块和标准库，可能一直看不到这个文件。</p>
+<p>个人跨仓库联调通常将 <code>go.work</code> 和 <code>go.work.sum</code> 留在本地。团队固定一起开发多个模块时，可以共享工作区配置，并在 CI 中单独测试需要独立发布的模块。 <a href="https://go.dev/ref/mod#workspaces" target="_blank" rel="noopener">工作区文件管理建议</a></p>
+<h2 id="工作区如何解析依赖">工作区如何解析依赖<a hidden class="anchor" aria-hidden="true" href="#工作区如何解析依赖">#</a></h2>
+<h3 id="多个主模块">多个主模块<a hidden class="anchor" aria-hidden="true" href="#多个主模块">#</a></h3>
+<p>假设两个服务都导入 <code>example.com/common/logger</code>，同时还依赖第三方模块 <code>example.com/codec</code>。构建时可以按下图理解两类依赖的来源。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">user-service  ──┐
+</span></span><span class="line"><span class="cl">                ├── 导入 example.com/common/logger
+</span></span><span class="line"><span class="cl">order-service ──┘       └── use ./common → 读取本地 common/logger
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">user-service  ── 要求 codec v1.2.0 ──┐
+</span></span><span class="line"><span class="cl">                                    ├── MVS → 选中 codec v1.5.0
+</span></span><span class="line"><span class="cl">order-service ── 要求 codec v1.5.0 ──┘
+</span></span></code></pre></div><p>可以从 <code>services/</code> 目录查看主模块列表和选中的依赖。第二条命令适用于已经引入 <code>codec</code> 的项目。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 列出工作区中的主模块及其本地目录</span>
+</span></span><span class="line"><span class="cl">go list -m -f <span class="s1">&#39;{{.Path}} {{.Dir}}&#39;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看指定依赖的选中版本和替换信息</span>
+</span></span><span class="line"><span class="cl">go list -m -json example.com/codec
+</span></span></code></pre></div><h3 id="最小版本选择mvs">最小版本选择（MVS）<a hidden class="anchor" aria-hidden="true" href="#最小版本选择mvs">#</a></h3>
+<p>假设 <code>user-service</code> 要求 <code>codec v1.2.0</code>，<code>order-service</code> 要求 <code>codec v1.5.0</code>。如果整个依赖图中没有更高要求，工作区会选中 <code>v1.5.0</code>，即满足所有最低要求的最小版本。</p>
+<p>即使仓库已经发布 <code>v1.9.0</code>，本次构建也不会仅因为有新版本就自动升级。如果另一个间接依赖要求 <code>v1.6.0</code>，选择结果才会相应提高到 <code>v1.6.0</code>。</p>
+<p>这解释了为什么 <code>user-service/go.mod</code> 明明写着 <code>v1.2.0</code>，联调时却用上了 <code>v1.5.0</code>。希望把选中的相关依赖版本写回成员模块时，再执行 <code>go work sync</code>。 <a href="https://go.dev/ref/mod#minimal-version-selection" target="_blank" rel="noopener">MVS 算法</a></p>
+<h3 id="replace-的优先级"><code>replace</code> 的优先级<a hidden class="anchor" aria-hidden="true" href="#replace-的优先级">#</a></h3>
+<p>假设两个服务在各自的 <code>go.mod</code> 中，把同一依赖替换到了不同目录。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">// user-service/go.mod
+</span></span><span class="line"><span class="cl">replace example.com/codec =&gt; ../codec-a
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">// order-service/go.mod
+</span></span><span class="line"><span class="cl">replace example.com/codec =&gt; ../codec-b
+</span></span></code></pre></div><p>单独构建时，各服务使用自己的规则。一起构建时，两个主模块对同一依赖给出了互相冲突的来源。可以删除冲突规则，或者在 <code>services/go.work</code> 中统一指定联调时使用的副本。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">// services/go.work
+</span></span><span class="line"><span class="cl">replace example.com/codec =&gt; ./codec-a
+</span></span></code></pre></div><p>工作区的替换规则优先于成员模块中相应的规则。即使成员的 <code>go.mod</code> 只替换了某个特定版本，<code>go.work</code> 中匹配所有版本的规则也会覆盖它。关闭工作区后，两个服务各自的替换规则重新生效。</p>
+<h2 id="错误的gowork">常见配置错误<a hidden class="anchor" aria-hidden="true" href="#错误的gowork">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因和处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cannot load module ... listed in go.work</code></td>
+<td>检查 <code>use</code> 路径和目标目录的 <code>go.mod</code>，用 <code>go work edit -dropuse=目录</code> 移除失效条目</td>
+</tr>
+<tr>
+<td><code>module ... requires go &gt;= ...</code></td>
+<td>检查工具链和各模块的最低版本，使用满足要求的工具链运行 <code>go work use</code> 更新工作区</td>
+</tr>
+<tr>
+<td><code>conflicting replacements</code></td>
+<td>检查相同模块及版本是否指向多个目标，统一替换规则</td>
+</tr>
+<tr>
+<td><code>workspace module ... is replaced at all versions</code></td>
+<td>工作区主模块又被 <code>go.work</code> 做了全版本替换，联调本地模块时通常保留 <code>use</code> 即可</td>
+</tr>
+<tr>
+<td><code>go mod vendor cannot be run in workspace mode</code></td>
+<td>Go 1.22+ 在工作区根目录执行 <code>go work vendor</code>，或在单个模块里运行 <code>GOWORK=off go mod vendor</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，已写入 <code>use ./common</code>，又添加 <code>replace example.com/common =&gt; ../another-common</code>，即使两个目录不同也会报错。Go 检查的是左侧模块是否为工作区主模块，以及规则是否覆盖了它的所有版本。</p>
+<h2 id="词汇元素">文件语法与词法元素<a hidden class="anchor" aria-hidden="true" href="#词汇元素">#</a></h2>
 <h3 id="语法">语法<a hidden class="anchor" aria-hidden="true" href="#语法">#</a></h3>
-<ol>
-<li>go.work语法在下面使用扩展巴科斯-瑙尔形式(EBNF)指定。有关EBNF语法的详细信息，请参阅Go语言规范中的符号部分。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">GoWork </span><span class="o">=</span> <span class="p">{</span> <span class="k">Directive </span><span class="p">}</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">Directive </span><span class="o">=</span> <span class="k">GoDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">UseDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">ReplaceDirective </span><span class="p">.</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="2">
-<li>换行符(newline)、标识符(ident)和字符串(string)分别表示。</li>
-<li>模块路径和版本用ModulePath和Version表示。模块路径和版本的指定方式与go.mod文件完全相同。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">ModulePath </span><span class="o">=</span> <span class="k">ident </span><span class="p">|</span> <span class="k">string </span><span class="p">.</span> <span class="err">/*</span> <span class="k">see restrictions above </span><span class="err">*/</span>
-</span></span><span class="line"><span class="cl"><span class="k">Version </span><span class="o">=</span> <span class="k">ident </span><span class="p">|</span> <span class="k">string </span><span class="p">.</span>    <span class="err">/*</span> <span class="k">see restrictions above </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="go指令"><code>go</code>指令<a hidden class="anchor" aria-hidden="true" href="#go指令">#</a></h3>
-<ol>
-<li>有效的go.work文件中需要go指令。版本必须是有效的Go发行版本：一个正整数，后跟一个点和一个非负整数（例如，1.18、1.19）。</li>
-<li><strong>go指令指示go.work文件打算使用的go工具链版本</strong>。如果对go.work文件格式进行了更改，工具链的未来版本将根据其指示的版本解释文件。</li>
-<li>一个go.work文件最多可以包含一个go指令。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">GoDirective </span><span class="o">=</span> <span class="s2">&#34;go&#34;</span> <span class="k">GoVersion newline </span><span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">GoVersion </span><span class="o">=</span> <span class="k">string </span><span class="p">|</span> <span class="k">ident </span><span class="p">.</span>  <span class="err">/*</span> <span class="k">valid release version</span><span class="err">;</span> <span class="k">see above </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="4">
-<li>示例：</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">go 1.18
-</code></pre><h3 id="use指令"><code>use</code>指令<a hidden class="anchor" aria-hidden="true" href="#use指令">#</a></h3>
-<ol>
-<li>用户将磁盘上的<strong>模块</strong>添加到工作空间中的主要模块集。它的参数是包含模块的go.mod文件的目录的相对路径。</li>
-<li>使用<code>use</code>指令不会添加包含在其参数目录的子目录中的模块。</li>
-<li>这些模块可以通过包含其go.mod文件的目录添加到单独的使用指令中。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">UseDirective </span><span class="o">=</span> <span class="s2">&#34;use&#34;</span> <span class="p">(</span> <span class="k">UseSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">UseSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">UseSpec </span><span class="o">=</span> <span class="k">FilePath newline </span><span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">FilePath </span><span class="o">=</span> <span class="err">/*</span> <span class="k">platform-specific relative or absolute file path </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="4">
-<li>示例：</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">use ./mymod  // example.com/mymod
+<p><code>go.work</code> 和 <code>go.mod</code> 沿用相同的词法规则。文件中的 <code>//</code> 表示行注释，多个同类的 <code>use</code> 或 <code>replace</code> 指令可以写进括号块中。</p>
 
-use (
-    ../othermod
-    ./subdir/thirdmod
-)
-</code></pre><h3 id="replace指令"><code>replace</code>指令<a hidden class="anchor" aria-hidden="true" href="#replace指令">#</a></h3>
-<ol>
-<li>与go.mod文件中的replace指令类似，go.work文件中的<code>replace</code>指令<strong>将模块的特定版本或模块的所有版本的内容替换为其他地方的内容</strong>。</li>
-<li>go.work中的通配符替换会覆盖go.mod文件中特定于版本的替换。</li>
-<li>go.work文件中的replace指令会覆盖工作区模块中相同模块或模块版本的任何替换。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">ReplaceDirective </span><span class="o">=</span> <span class="s2">&#34;replace&#34;</span> <span class="p">(</span> <span class="k">ReplaceSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">ReplaceSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">ReplaceSpec </span><span class="o">=</span> <span class="k">ModulePath </span><span class="p">[</span> <span class="k">Version </span><span class="p">]</span> <span class="s2">&#34;=&gt;&#34;</span> <span class="k">FilePath newline</span>
-</span></span><span class="line"><span class="cl">            <span class="p">|</span> <span class="k">ModulePath </span><span class="p">[</span> <span class="k">Version </span><span class="p">]</span> <span class="s2">&#34;=&gt;&#34;</span> <span class="k">ModulePath Version newline </span><span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">FilePath </span><span class="o">=</span> <span class="err">/*</span> <span class="k">platform-specific relative or absolute file path </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="4">
-<li>示例：</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">replace golang.org/x/net v1.2.3 =&gt; example.com/fork/net v1.4.5
 
-replace (
-    golang.org/x/net v1.2.3 =&gt; example.com/fork/net v1.4.5
-    golang.org/x/net =&gt; example.com/fork/net v1.4.5
-    golang.org/x/net v1.2.3 =&gt; ./fork/net
-    golang.org/x/net =&gt; ./fork/net
-)
-</code></pre><h2 id="错误的gowork">错误的<code>go.work</code><a hidden class="anchor" aria-hidden="true" href="#错误的gowork">#</a></h2>
-<ol>
-<li>同时在use和replace指定相同的本地路径。同时指定<code>./example</code>。</li>
-</ol>
-<pre tabindex="0"><code class="language-work" data-lang="work">go 1.18
+<p><details >
+  <summary markdown="span">展开查看 go.work 的简化 EBNF 语法</summary>
+  <p>下面只展示指令结构，省略了换行、注释和块内的分隔规则。<code>[ ]</code> 表示可选，<code>{ }</code> 表示可以重复。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">GoWork       </span><span class="o">=</span> <span class="p">{</span> <span class="k">Directive </span><span class="p">}</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Directive    </span><span class="o">=</span> <span class="k">Go </span><span class="p">|</span> <span class="k">Toolchain </span><span class="p">|</span> <span class="k">Use </span><span class="p">|</span> <span class="k">Replace </span><span class="p">|</span> <span class="k">Godebug </span><span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Go           </span><span class="o">=</span> <span class="s2">&#34;go&#34;</span> <span class="k">GoVersion </span><span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Toolchain    </span><span class="o">=</span> <span class="s2">&#34;toolchain&#34;</span> <span class="k">ToolchainName </span><span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Use          </span><span class="o">=</span> <span class="s2">&#34;use&#34;</span> <span class="p">(</span> <span class="k">FilePath </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="p">{</span> <span class="k">FilePath </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="p">)</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Replace      </span><span class="o">=</span> <span class="s2">&#34;replace&#34;</span> <span class="p">(</span> <span class="k">ReplaceSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="p">{</span> <span class="k">ReplaceSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="p">)</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">ReplaceSpec  </span><span class="o">=</span> <span class="k">ModulePath </span><span class="p">[</span> <span class="k">Version </span><span class="p">]</span> <span class="s2">&#34;=&gt;&#34;</span> <span class="p">(</span> <span class="k">FilePath </span><span class="p">|</span> <span class="k">ModulePath Version </span><span class="p">)</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Godebug      </span><span class="o">=</span> <span class="s2">&#34;godebug&#34;</span> <span class="p">(</span> <span class="k">Setting </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="p">{</span> <span class="k">Setting </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="p">)</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"><span class="k">Setting      </span><span class="o">=</span> <span class="k">Key </span><span class="s2">&#34;=&#34;</span> <span class="k">Value </span><span class="p">.</span>
+</span></span></code></pre></div>
+</details></p>
 
-use (
-    ./hello
-    ./example
-)
+<p>编写工具时可以使用 <code>golang.org/x/mod/modfile</code> 的 <code>ParseWork</code> 解析文件。日常操作可查阅 <a href="/posts/golang/package/work/">go work 命令详解</a>，完整的本地联调步骤见<a href="/posts/golang/package/use-work/">工作区使用</a>。</p>
 
-replace (
-    github.com/link1st/example =&gt; ./example
-)
-</code></pre>
 
   </div>
 
@@ -533,15 +620,15 @@ replace (
       <li><a href="https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/">包管理</a></li>
     </ul>
 <nav class="paginav">
-  <a class="prev" href="https://helium-chain.github.io/posts/golang/package/env/">
+  <a class="prev" href="https://helium-chain.github.io/posts/golang/package/mod-vs-work/">
     <span class="title">« 上一页</span>
     <br>
-    <span>模块相关环境变量</span>
+    <span>go.mod 和 go.work 的区别与使用场景</span>
   </a>
-  <a class="next" href="https://helium-chain.github.io/posts/golang/package/go-mod/">
+  <a class="next" href="https://helium-chain.github.io/posts/golang/package/work/">
     <span class="title">下一页 »</span>
     <br>
-    <span>go.mod 文件</span>
+    <span>go work</span>
   </a>
 </nav>
 

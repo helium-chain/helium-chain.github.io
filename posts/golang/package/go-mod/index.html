@@ -5,9 +5,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="index, follow">
-<title>go.mod 文件 | Helium</title>
+<title>go.mod 文件详解 | Helium</title>
 <meta name="keywords" content="golang, 包管理">
-<meta name="description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本">
+<meta name="description" content="对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。">
 <meta name="author" content="helium">
 <link rel="canonical" href="https://helium-chain.github.io/posts/golang/package/go-mod/">
 <script defer src="/js/visit-counts.js" data-preview="false"></script>
@@ -73,19 +73,19 @@
 
   
 
-<meta property="og:title" content="go.mod 文件" />
-<meta property="og:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本" />
+<meta property="og:title" content="go.mod 文件详解" />
+<meta property="og:description" content="对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://helium-chain.github.io/posts/golang/package/go-mod/" />
 <meta property="og:image" content="https://helium-chain.github.io/favicon-32x32.png" />
 <meta property="article:section" content="posts" />
 <meta property="article:published_time" content="2020-05-08T00:00:00+00:00" />
-<meta property="article:modified_time" content="2020-05-08T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
+<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://helium-chain.github.io/favicon-32x32.png" />
-<meta name="twitter:title" content="go.mod 文件"/>
-<meta name="twitter:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本"/>
+<meta name="twitter:title" content="go.mod 文件详解"/>
+<meta name="twitter:description" content="对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。"/>
 
 
 <script type="application/ld+json">
@@ -114,7 +114,7 @@
     {
       "@type": "ListItem",
       "position":  4 ,
-      "name": "go.mod 文件",
+      "name": "go.mod 文件详解",
       "item": "https://helium-chain.github.io/posts/golang/package/go-mod/"
     }
   ]
@@ -124,17 +124,17 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "go.mod 文件",
-  "name": "go.mod 文件",
-  "description": "💥本文章所有相关go代码参考自go 1.18+版本",
+  "headline": "go.mod 文件详解",
+  "name": "go.mod 文件详解",
+  "description": "对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。",
   "keywords": [
     "golang", "包管理"
   ],
-  "articleBody": " 模块由其根目录中名为go.mod，UTF-8编码文本文件定义。 go.mod文件是面向行的。每行包含一个指令，由关键字后跟参数组成。例如： 1 2 3 4 5 6 7 8 9 module example.com/my/thing go 1.12 require example.com/other/thing v1.0.2 require example.com/new/thing/v2 v2.3.4 exclude example.com/old/thing v1.2.3 replace example.com/bad/thing v1.4.5 =\u003e example.com/good/thing v1.4.5 retract [v1.9.0, v1.9.5] 前导关键字可以从相邻行中分解出来以创建一个块，就像在Go import中一样。 1 2 3 4 require ( example.com/new/thing/v2 v2.3.4 example.com/old/thing v1.2.3 ) go.mod文件被设计为人类可读和机器可写。go命令提供了几个更改go.mod文件的子命令。例如： go get可以升级或降级特定的依赖项。 加载模块图的命令将在需要时自动更新go.mod。 go mod edit可以执行低级编辑。 主模块以及使用本地文件路径指定的任何替换指令替换都需要一个go.mod文件。但是，缺少明确的go.mod文件的模块可能仍然需要作为依赖项，或者用作使用模块。 词汇元素 对一个go.mod文件进行分析，其内容被分成标记形式。 有几种标记：空格、注释、标点符号、关键字、标识符和字符串。 空白：由空格(U+0020)、制表符(U+0009)、回车(U+000D)和换行符(U+000A)组成。 除了换行符之外的空白字符没有任何作用，除非分隔本来与其他组合的标记。 换行符是重要的标记。 注释：以//开始到行尾。/**/注释不允许添加注释文案。 标点符号：包括（,）和=\u003e。 关键字：是区分go.mod文件中不同种类的指令。 允许的关键字module，go，require，replace，exclude，retract。 标识符：非空白字符的序列，例如模块路径或语义版本。 字符串：带引号的字符序列，有两种字符串： 以引号(\",U+0022)开头和结尾的解释字符串。 解释的字符串可能包含由反斜杠(\\,U+005C)后跟另一个字符组成的转义序列。 转义引号(\\\")不会终止已解释的字符串。 解释字符串的不带引号的值是引号之间的字符序列，每个转义序列都被反斜杠后面的字符\\“替换（例如，被替换为”，\\n被替换为n）。 以重音符 (`,U+0060)开头和结尾的原始字符串。 相比之下，原始字符串的不带引号的值只是重音符之间的字符序列，反斜杠在原始字符串中没有特殊含义。 标识符和字符串在go.mod语法中是可以互换的。 模块路径和版本 go.mod文件中的大多数标识符和字符串要么是模块路径，要么是版本。 模块路径必须满足以下要求： 路径必须由一个或多个以斜线(/,U+002F)分隔的路径元素组成，它不能以斜线开头或结尾。 每个路径是由多个ASCII字母，ASCII数字或非空字符串，和有限的ASCII标点符号（-、.、_、~）。 路径元素不能以点(., U+002E)开始或结束。 直到第一个点的元素前缀不能是Windows上的保留文件名，无论大小写（CON、com1、NuL等），不能以con.或com1.或Nul.等开头。 第一个点之前的元素前缀不得以波浪号(~)后跟一个或多个数字（如EXAMPL~1.COM）结尾。 如果模块路径出现在require指令中并且没有被替换，或者模块路径出现在replace指令的右侧，则该go命令可能需要下载具有该路径的模块，并且必须满足一些附加要求。 前导路径元素（直到第一个斜杠，如果有的话），按照约定，域名必须只包含小写ASCII字母、ASCII数字、点（.,U+002E）和破折号（-,U+002D）它必须至少包含一个点，并且不能以破折号开头。 对于形式的最终路径元素/vN在那里N是数字（ASCII数字和点），N不得带前导零的开始，一定不能/v1，一定不能包含任何圆点。 对于以gopkg.in/开头的路径，此要求将替换为路径遵循gopkg.in服务约定的要求。 go.mod文件中的版本可能是规范的或非规范的，规范版本以字母v开头，后跟符合语义版本控制2.0.0规范的语义版本。 非规范版本只允许在主模块的go.mod文件中，该go命令将尝试时，它会自动用等效的规范版本替换每个非规范版本更新的go.mod文件。 在一个模块路径与版本相关的地方（如require，replace和exclude指令），最后的路径元素必须与版本是一致的，请参阅主要版本后缀。 语法 go.mod下面使用扩展巴科斯-诺尔形式(EBNF)指定语法。有关EBNF语法的详细信息，请参阅Go语言规范中的符号部分。 1 2 3 4 5 6 7 GoMod = { Directive } . Directive = ModuleDirective | GoDirective | RequireDirective | ExcludeDirective | ReplaceDirective | RetractDirective . 换行，标识符和字符串分别标注newline，ident和 string。 模块路径和版本用ModulePath和表示Version。 1 2 ModulePath = ident | string . /* see restrictions above */ Version = ident | string . /* see restrictions above */ module模块指令 一个module指令定义了主模块的路径。一个go.mod文件必须只包含一个module指令。 module指令定义了模块名称： ModuleDirective = \"module\" ( ModulePath | \"(\" newline ModulePath newline \")\" ) newline . 示例： module golang.org/x/net Deprecated：弃用标志 可以在Deprecated:段落开头包含字符串（区分大小写）的注释块中将模块标记为已弃用。 弃用消息在冒号之后开始并运行到段落的末尾。注释可能出现在module指令之前或之后出现在同一行。 示例： // Deprecated: 改用 example.com/mod/v2 module example.com/mod 从Go 1.17开始，go list -m -u检查构建列表中所有弃用模块的信息。go get检查构建在命令行上命名的包所需的不推荐使用的模块。 当该go命令检索模块的弃用信息时，它会从与@latest版本查询匹配的版本加载go.mod文件，而不考虑撤回的或排除的。go命令从同一个go.mod文件加载撤回。 要弃用模块，作者可以添加// Deprecated:评论并标记新版本。作者可能会在更高版本中更改或删除弃用消息。 弃用适用于模块的所有次要版本。以v2为例，主版本高于被认为是单独的模块，因为它们的主版本后缀为它们提供了不同的模块路径。 弃用消息旨在通知用户该模块不再受支持并提供迁移说明，例如迁移到最新的主要版本。不能弃用单个次要版本和补丁版本，retract可能更适合单个版本。 go 版本指令 一个go指令表明一个模块是在假设Go的给定版本的语义的情况下编写的。 版本必须是有效的Go发布版本：一个正整数，后跟一个点和一个非负整数（例如，1.9,1.14）。示例：go 1.14。 go指令最初旨在支持Go语言的向后不兼容更改（请参阅Go 2 transition）。 自引入模块以来，没有发生不兼容的语言更改，但该go指令仍然影响新语言功能的使用： 对于模块内的包，编译器拒绝使用在go指令指定的版本之后引入的语言功能。例如，如果一个模块有指令go 1.12，它的包可能不会使用像1_000_000 Go 1.13中引入的数字文字。 如果较旧的Go版本构建模块的包之一并遇到编译错误，则该错误会指出该模块是为较新的Go版本编写的。假设一个模块有go 1.13一个包使用数字文字1_000_000。如果该包是用Go 1.12构建的，编译器会注意到代码是为Go 1.13编写的。 在go 1.17或更高版本： go.mod文件为每个模块包含一个显式的require指令，该指令提供由主模块中的包或测试传递导入的任何包。（在go 1.16及更低版本中，仅当最小版本选择会选择不同版本时才包含间接依赖项。）此额外信息启用模块图修剪和延迟模块加载。 由于可能存在// indirect比以前go版本更多的依赖项 ，因此间接依赖项记录在go.mod文件中的单独块中。 go mod vendor省略了vendor依赖的go.mod和go.sum文件。（这允许在vendor的子目录中调用go命令来识别正确的主模块。） go mod vendor将go每个依赖项go.mod文件的版本记录在vendor/modules.txt。 一个go.mod文件最多可以包含一个go指令。如果当前Go版本不存在，大多数命令会添加一个go指令。 1 2 GoDirective = \"go\" GoVersion newline . GoVersion = string | ident . /* valid release version; see above */ require 需求指令 一个require指令声明一个给定的模块依赖的最低版本。对于每个所需的模块版本，go命令加载该版本的go.mod文件并合并来自该文件的require。加载所有require后，go命令将使用最小版本选择 (MVS)解决它们以生成构建列表。 go命令会自动为某些require添加// indirect间接依赖注释。// indirect表示主模块中的任何包都不会直接导入所需模块中的包。 如果go指令指定go 1.16或更低版本，则当所选模块的版本高于主模块的其他依赖项已经暗示（传递）的版本时，go命令会添加一个indirect。这可能是由于显式升级（go get -u ./...）、删除了先前强加要求的其他依赖项（go mod tidy），或者导入了一个包而没有相应要求的依赖项go.mod文件（例如完全缺少go.mod文件的依赖项） 在go 1.17及更高版本中，go命令为每个模块添加了一个indirect，该模块提供由主模块中的包或测试导入（甚至indirect）的任何包，或作为参数传递给go get。 这些更全面的要求支持模块图修剪和延迟模块加载。 1 2 RequireDirective = \"require\" ( RequireSpec | \"(\" newline { RequireSpec } \")\" newline ) . RequireSpec = ModulePath Version newline . 示例： 1 2 3 4 5 6 require golang.org/x/net v1.2.3 require ( golang.org/x/crypto v1.4.5 // indirect golang.org/x/text v1.6.7 ) exclude 排除指令 exclude指令防止模块版本被go命令加载。(排除指定的模块版本) 从Go 1.16开始，如果任何go.mod文件中的require指令引用的版本被主模块的go.mod文件中的exclude指令排除，则该require将被忽略。 这可能会导致像go get和go mod tidy这样的命令将更高版本的新要求添加到go.mod，如果合适，带有// indirect。 在Go 1.16之前，如果一个排除的版本被require指令引用，go命令会列出模块的可用版本（如go list -m -versions所示）并加载下一个更高的非排除版本。这可能导致不确定的版本选择，因为下一个更高的版本可能会随着时间的推移而改变。为此目的，发行版和预发行版都被考虑在内，但伪版本则不然。如果没有更高版本，go命令报错。 exclude指令仅适用于主模块的go.mod文件，在其他模块中被忽略。有关详细信息，请参阅最小版本选择。 1 2 ExcludeDirective = \"exclude\" ( ExcludeSpec | \"(\" newline { ExcludeSpec } \")\" newline ) . ExcludeSpec = ModulePath Version newline . 示例： 1 2 3 4 5 6 exclude golang.org/x/net v1.2.3 exclude ( golang.org/x/crypto v1.4.5 golang.org/x/text v1.6.7 ) replace 替换指令 replace指令用在别处找到的内容替换模块的特定版本或模块的所有版本的内容。以使用另一个模块路径和版本或特定于平台的文件路径来指定替换。 如果箭头左侧(=\u003e)存在某个版本，则仅替换该模块的特定版本。其他版本将正常访问。如果省略左版本，则替换模块的所有版本。 如果箭头右侧的路径是绝对或相对路径（以./或../开头），则解释为替换模块根目录的本地文件路径，必须包含一个go.mod文件。在这种情况下必须省略替换版本。 如果右侧的路径不是本地路径，则必须是有效的模块路径。在这种情况下，需要一个版本。相同的模块版本不得出现在构建列表中。 不管替换是用本地路径还是模块路径指定的，如果替换模块有go.mod文件，它的module指令必须匹配它替换的模块路径。 replace指令仅适用于主模块的go.mod文件，在其他模块中被忽略。有关详细信息，请参阅最小版本选择。 如果有多个主模块，则应用所有主模块的 go.mod 文件。 不允许跨主模块冲突的替换指令，并且必须在 go.work 文件的替换中删除或覆盖。 请注意，单独的replace指令不会将模块添加到模块图中。在主模块的go.mod文件或依赖项的go.mod文件中，还需要引用替换模块版本的require指令。如果不需要左侧的模块版本，则替换指令无效。 1 2 3 4 ReplaceDirective = \"replace\" ( ReplaceSpec | \"(\" newline { ReplaceSpec } \")\" newline ) . ReplaceSpec = ModulePath [ Version ] \"=\u003e\" FilePath newline | ModulePath [ Version ] \"=\u003e\" ModulePath Version newline . FilePath = /* platform-specific relative or absolute file path */ 示例： 1 2 3 4 5 6 7 8 replace golang.org/x/net v1.2.3 =\u003e example.com/fork/net v1.4.5 replace ( golang.org/x/net v1.2.3 =\u003e example.com/fork/net v1.4.5 golang.org/x/net =\u003e example.com/fork/net v1.4.5 golang.org/x/net v1.2.3 =\u003e ./fork/net golang.org/x/net =\u003e ./fork/net ) retract 撤回指令 retract指令指示不应依赖由go.mod定义的模块的版本或版本范围。当版本过早发布或版本发布后发现严重问题时，撤回指令很有用。撤回的版本应该在版本控制存储库和模块代理中保持可用，以确保依赖于它们的构建不会被破坏。撤回这个词是从学术文献中借来的：被撤回的研究论文仍然可用，但它有问题，不应作为未来工作的基础。 当模块版本被撤回时，用户不会使用go get、go mod tidy或其他命令自动升级到它。依赖于撤回版本的构建应该继续工作，但是当用户使用go list -m -u检查更新或使用go get更新相关模块时，会收到撤回通知。 要撤回一个版本，模块作者应该向go.mod添加一个撤回指令，然后发布一个包含该指令的新版本。新版本必须高于其他发布或预发布版本。也就是说，在考虑撤回之前，@latest版本查询应该解析为新版本。go命令从go list -m -retracted $modpath@latest（其中$modpath是模块路径）显示的版本加载并应用撤回。 除非使用-retracted标志，否则从go list -m -versions打印的版本列表中隐藏已撤回的版本。解析@\u003e=v1.2.3或@latest之类的版本查询时，将排除撤回的版本。 包含撤回的版本可能会撤回自己。如果模块的最高发行版或预发行版自行收回，则在排除收回的版本后，@latest查询将解析为较低版本。 例如，考虑模块example.com/m的作者意外发布版本v1.0.0的情况。为了防止用户升级到v1.0.0，作者可以在go.mod中添加两个撤消指令，然后将撤回标记为v1.0.1。 1 2 3 4 retract ( v1.0.0 // 意外发布 v1.0.1 // 仅包含撤回 ) 当用户运行go get example.com/m@latest时，go命令从v1.0.1读取撤回，现在是最高版本。v1.0.0和v1.0.1都已撤回，因此go命令将升级（或降级！）到下一个最高版本，可能是v0.9.5。 撤回指令可以使用单个版本（如v1.0.0）或具有上下限的封闭区间版本编写，由[和]分隔（如[v1.1.0, v1.2.0]）。单个版本相当于上下限相同的区间。像其他指令一样，多个撤回指令可以组合在一个块中，由（在一行的末尾和）在它自己的行上分隔。 每个撤回指令都应该有一个注释来解释撤回的理由，尽管这不是强制性的。go命令可能会在有关撤回版本的警告和go列表输出中显示撤回注释。撤回注释可以写在撤回指令的正上方（中间没有空行），也可以写在同一行之后。如果注释出现在块上方，则它适用于块内没有自己注释的所有撤回指令。撤回注释可能跨越多行。 1 2 RetractDirective = \"retract\" ( RetractSpec | \"(\" newline { RetractSpec } \")\" newline ) . RetractSpec = ( Version | \"[\" Version \",\" Version \"]\" ) newline . 示例： 1 2 3 4 5 6 retract v1.0.0 retract [v1.0.0, v1.9.9] retract ( v1.0.0 [v1.0.0, v1.9.9] ) Retract指令是在Go 1.16中添加的。如果在主模块的go.mod文件中写入了撤回指令，则Go 1.15及更低版本将报告错误，并且将忽略依赖项的go.mod文件中的撤回指令。 自动更新 如果go.mod缺少信息或不能准确反映现实，大多数命令都会报告错误。go get和go mod tidy命令可用于解决大多数这些问题。 此外，-mod=mod标志可以与大多数模块感知命令（go build、go test等）一起使用，以指示go命令自动修复go.mod和go.sum中的问题。 例如，考虑这个go.mod文件： 1 2 3 4 5 6 7 8 9 10 11 12 13 module example.com/M go 1.16 require ( example.com/A v1 example.com/B v1.0.0 example.com/C v1.0.0 example.com/D v1.2.3 example.com/E dev ) exclude example.com/D v1.2.3 使用-mod=mod触发的更新将非规范版本标识符重写为规范semver形式，因此example.com/A的v1变为v1.0.0，example.com/E的dev成为dev上最新提交的伪版本分支，可能是v0.0.0-20180523231146-b3f5c0f6e5f1。 该更新修改了要求以遵守排除规则，因此对排除的example.com/D v1.2.3的require更新为使用example.com/D的下一个可用版本，可能是v1.2.4或v1.3.0。 此更新删除了多余或误导性的要求。例如，如果example.com/A v1.0.0本身需要example.com/B v1.2.0和example.com/C v1.0.0，那么 go.mod对example.com/B v1.0.0的要求具有误导性（已取代通过example.com/A需要v1.2.0），并且它对example.com/C v1.0.0的要求是多余的（暗示example.com/A需要相同版本），因此两者都将被删除。如果主模块包含直接从example.com/B或example.com/C导入包的包，那么需求将被保留但更新到正在使用的实际版本。 最后，更新以规范格式重新格式化go.mod，以便未来的机械更改将导致最小差异。 如果只需要更改格式，go命令将不会更新go.mod。 因为模块图定义了import语句的含义，所以任何加载包的命令也使用go.mod，因此可以更新它，包括go build、go get、go install、go list、go test、go mod tidy。 在Go 1.15及更低版本中，默认启用-mod=mod标志，因此会自动执行更新。从Go 1.16开始，go命令的行为就像设置了-mod=readonly一样，如果需要对go.mod进行任何更改，则go命令会报告错误并建议修复。 ",
-  "wordCount" : "609",
+  "articleBody": "从一份 go.mod 开始 在项目里看到 import \"github.com/google/go-cmp/cmp\"，为什么 go.mod 中写的是 github.com/google/go-cmp？前者指向具体的包，后者指向提供这个包的模块。版本号由模块统一管理。\nmodule example.com/compare go 1.18 require github.com/google/go-cmp v0.6.0 从上往下读，当前模块的路径是 example.com/compare，代码使用 Go 1.18 的语言语义，依赖 github.com/google/go-cmp 至少 v0.6.0。这里的版本用于演示，下一篇会从源码生成这条依赖。\n指令 解决的问题 版本提示 module 其他代码怎么导入这个模块中的包 基本指令 go 代码使用哪个语言版本，最低需要哪个 Go 版本 Go 1.21 起严格执行最低版本要求 require 构建需要哪些模块及其最低版本 基本指令 replace 构建时从哪个位置读取某个依赖的源码 基本指令 exclude 当前主模块要排除依赖的哪个版本 基本指令 retract 作者不再推荐使用自己发布的哪些版本 Go 1.16+ toolchain 在这个项目里建议使用哪个工具链 Go 1.21+ godebug 为主程序或测试设置兼容行为的默认值 Go 1.23+ tool 哪些命令行工具随项目管理 Go 1.24+ ignore 包模式匹配时跳过哪些目录 Go 1.25+ 表中的版本提示针对识别相应指令的工具链。需要继续用 Go 1.18 构建的项目，不能直接把所有新指令写进同一个文件。完整语法见 go.mod 文件参考。\n模块路径和版本 module 决定导入路径 module 在一个 go.mod 中只声明一次。模块路径加上包相对模块根目录的路径，就得到包的导入路径。准备发布的模块应使用可供 Go 工具定位的路径，例如 github.com/用户名/仓库名，不加 https://。\n仓库中的文件 模块声明 导入路径 greetings.go example.com/greetings example.com/greetings format/text.go example.com/greetings example.com/greetings/format 为什么有些路径以 /v2 结尾 普通 Go 模块的 v0 和 v1 共用原路径。发布不兼容的 v2 时，需要把主版本号加到模块路径末尾。调用方也要更新 import，这样新旧版本可以在同一个程序中共存。\nrequire ( example.com/greetings v1.3.0 example.com/greetings/v2 v2.0.0 ) v1.3.0 中的三段分别表示主版本、次版本和补丁版本。还没打标签的提交可以由 Go 自动生成伪版本，包含版本前缀、UTC 时间戳和提交标识。指定分支或提交时，交给 go get 解析，避免手写伪版本。gopkg.in 等特殊路径规则见主版本后缀。\ngo 和 toolchain 如何配合 下面是另一个项目的版本配置，适用于 Go 1.21 及以上。\ngo 1.22.0 toolchain go1.23.2 go 1.22.0 要求至少 Go 1.22.0，并决定模块内代码默认使用的语言语义。例如 Go 1.22 对循环中新声明的变量采用逐轮独立的语义。 toolchain go1.23.2 建议在这个模块作为主模块时使用 Go 1.23.2。默认启用自动选择时，更高版本的工具链可以继续使用。下游依赖这个库时不会继承这条建议。 从 Go 1.21 开始，go 行可以包含补丁版本，声明 go 1.21 及以上的模块，其 go 版本还必须不低于依赖模块的要求。升级依赖时如果发现 go 行也提高了，先查看新依赖的最低要求。\n# 查看当前目录实际使用的工具链 go version # Go 1.21+ 只用本机这套工具链测试，版本不足时直接报错 GOTOOLCHAIN=local GOWORK=off go test ./... GOTOOLCHAIN=local 不会自动回退到 go 行写的旧版本。要验证 Go 1.18 兼容性，需要实际使用 Go 1.18 运行测试。参见 Go 工具链选择规则 和 WSL 多版本配置。\nrequire 和间接依赖 假设业务代码导入了 example.com/client 中的包，后者又导入了 example.com/codec 中的包。整理依赖后，主模块可能出现以下两行。\nrequire example.com/client v1.3.0 require example.com/codec v1.2.0 // indirect // indirect 表示主模块中的包没有直接导入这个模块提供的包。主模块自己的测试也可能形成直接依赖。声明 go 1.17 及以上的模块通常会显式记录更多间接依赖，帮助 Go 裁剪模块图、按需加载依赖信息。\n不要根据 // indirect 手工删除依赖。修改导入后运行 go mod tidy，再用 go mod why -m 查看保留原因。\n为什么实际使用的版本更高 最小版本选择（MVS）对同一个模块路径选取满足所有最低版本要求的最低版本。下面的箭头表示左侧模块对右侧模块的要求。\napp / \\ v v B v1.0.0 C v1.0.0 | | v v D v1.2.0 D v1.5.0 B 要求 D 至少为 v1.2.0，C 要求 D 至少为 v1.5.0。一次构建只会为这个路径选一个版本，因此最终选择 D v1.5.0。即使仓库已有 v1.9.0，普通构建也不会主动升级到它。如果 C 依赖的是 D/v2，它和 D 的路径不同，就会分别选择版本。\n# 查看模块之间声明的版本要求 go mod graph # 查看最后选中的版本，含替换信息 go list -m all 最小版本选择算法也用于工作区。联调时多个主模块会共同参与版本选择。\nreplace 如何替换依赖来源 下面四种写法是独立示例，按需要选一种。假设项目已经依赖 example.com/greetings。\n所有版本都使用本地副本\nreplace example.com/greetings =\u003e ../greetings 仅替换一个版本为本地副本\nreplace example.com/greetings v1.2.0 =\u003e ../greetings 所有版本都改用指定的远程版本\nreplace example.com/greetings =\u003e example.com/fork/greetings v1.2.1 仅替换指定版本为远程版本\nreplace example.com/greetings v1.2.0 =\u003e example.com/fork/greetings v1.2.1 左侧决定匹配范围，右侧决定源码来源。右侧为本地路径时，相对路径从这份 go.mod 所在目录计算，目标目录需要有 go.mod，路径后不带版本。远程模块路径后必须指定版本。替换模块的 module 声明应与被替换模块的路径一致。\n同一条左侧路径和版本指向两个不同目标会报 conflicting replacements。仅添加 replace 也不会引入新依赖，仍需通过 require 或依赖图中的其他要求引入模块。\n只在一个项目里临时调试依赖时，可以用 replace。需要同时修改多个本地模块时，建议用 go.work 的 use 指令 把它们加入同一个工作区，避免将本地路径写进项目的 go.mod。\n下游项目不会继承依赖模块中的 replace 和 exclude。\nexclude、retract 和弃用声明 使用方排除依赖的某个版本。例如当前项目暂时不能使用 v1.2.0，可在主模块中排除它，再选一个可用版本并测试。\nexclude example.com/greetings v1.2.0 作者撤回已发布的版本 如果自己发布的 v1.2.0 有问题，在本模块的 go.mod 中说明原因，然后发布包含这条声明的新版本，例如 v1.2.1。\nretract v1.2.0 // 空名称会导致程序崩溃 也可以用 retract [v1.1.0, v1.2.0] 撤回包含两端的版本区间。Go 在选择 @latest 时会避开已撤回的版本，已有项目仍可显式使用旧版本。历史标签应保留。\n整个模块停止维护时，可以在 module 上方用 Deprecated: 说明替代方案。\n// Deprecated: 请迁移到 example.com/greetings/v2。 module example.com/greetings go.sum 记录了什么 文件 回答的问题 go.mod 本模块需要什么，依赖从哪里获取 go.sum 下载的模块内容和模块描述文件，是否与已记录的哈希一致 例如 github.com/google/go-cmp v0.6.0/go.mod 对应模块描述文件的哈希，github.com/google/go-cmp v0.6.0 对应模块源码压缩包内容的哈希。解析依赖图时可能读取多个版本的描述文件，所以同一路径出现多个版本很正常。不能从 go.sum 判断最终选中的版本，应查看 go list -m all。\n通常把 go.mod 和生成的 go.sum 一起提交。只有标准库和本地目录依赖时可能没有 go.sum。自 Go 1.16 起，go build、go test 默认不会帮你补齐缺失的 go.mod 依赖。主动调整版本用 go get，根据代码整理用 go mod tidy。详见 Go 模块校验规则。\n新版 Go 的可选指令 下面三项按需使用，分别要求不同版本的工具链。\nGo 1.23 的 godebug 可为主程序和测试设置兼容行为，例如 godebug default=go1.22。工作区生效时由 go.work 中的设置控制。 Go 1.24 的 tool 记录项目工具的包路径，例如 tool golang.org/x/tools/cmd/stringer。版本由模块依赖管理，可以用 go get -tool 添加，再用 go tool stringer 调用。 Go 1.25 的 ignore ./generated 会让 ./... 等包模式跳过根目录的 generated 子树。忽略匹配不会把文件从发布压缩包中移除。 文件语法、注释和旧版行为 go.mod 使用 UTF-8，每条指令通常独占一行。相同指令可以用圆括号分组，例如多个 require。注释以 // 开始，不支持 /* ... */。路径、版本和带引号字符串的完整规则见 go.mod 语法。\n旧项目可能保留 Go 1.15 及更早版本自动修复依赖的用法。现代项目建议显式整理并检查差异。只需要排版时可以用 go mod edit -fmt。\n下一篇用实际命令演示如何添加、排查和验证依赖。\n",
+  "wordCount" : "459",
   "inLanguage": "zh",
   "image": "https://helium-chain.github.io/favicon-32x32.png","datePublished": "2020-05-08T00:00:00Z",
-  "dateModified": "2020-05-08T00:00:00Z",
+  "dateModified": "2026-12-14T00:00:00Z",
   "author":[{
     "@type": "Person",
     "name": "helium"
@@ -237,10 +237,10 @@
   <header class="post-header">
     <div class="breadcrumbs"><a href="https://helium-chain.github.io/">主页</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/">Article</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/">Golang</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/package/">第4章 包管理</a></div>
     <h1 class="post-title entry-hint-parent">
-      go.mod 文件
+      go.mod 文件详解
     </h1>
     <div class="post-description">
-      💥本文章所有相关go代码参考自go 1.18&#43;版本
+      对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。
     </div>
     <div class="post-meta">
 
@@ -253,14 +253,14 @@
 
 
 
-<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-05-08</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2020-05-08</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-05-08</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2026-12-14</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text" style="user-select: text;">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" style="user-select: text;"></path>
     <polyline points="14 2 14 8 20 8" style="user-select: text;"></polyline>
     <line x1="16" y1="13" x2="8" y2="13" style="user-select: text;"></line>
     <line x1="16" y1="17" x2="8" y2="17" style="user-select: text;"></line>
     <polyline points="10 9 9 9 8 9" style="user-select: text;"></polyline>
-</svg><span>609字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>459字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="12" r="9"></circle>
@@ -294,27 +294,35 @@
 
             <div class="inner"><ul>
                     <li>
-                        <a href="#%e8%af%8d%e6%b1%87%e5%85%83%e7%b4%a0" aria-label="词汇元素">词汇元素</a></li>
+                        <a href="#%e4%bb%8e%e4%b8%80%e4%bb%bd-gomod-%e5%bc%80%e5%a7%8b" aria-label="从一份 go.mod 开始">从一份 go.mod 开始</a></li>
                     <li>
-                        <a href="#%e6%a8%a1%e5%9d%97%e8%b7%af%e5%be%84%e5%92%8c%e7%89%88%e6%9c%ac" aria-label="模块路径和版本">模块路径和版本</a></li>
-                    <li>
-                        <a href="#%e8%af%ad%e6%b3%95" aria-label="语法">语法</a><ul>
+                        <a href="#%e6%a8%a1%e5%9d%97%e8%b7%af%e5%be%84%e5%92%8c%e7%89%88%e6%9c%ac" aria-label="模块路径和版本">模块路径和版本</a><ul>
                             
                     <li>
-                        <a href="#module%e6%a8%a1%e5%9d%97%e6%8c%87%e4%bb%a4" aria-label="module模块指令"><code>module</code>模块指令</a></li>
+                        <a href="#module%e6%a8%a1%e5%9d%97%e6%8c%87%e4%bb%a4" aria-label="module 决定导入路径">module 决定导入路径</a></li>
                     <li>
-                        <a href="#go-%e7%89%88%e6%9c%ac%e6%8c%87%e4%bb%a4" aria-label="go 版本指令"><code>go</code> 版本指令</a></li>
-                    <li>
-                        <a href="#require-%e9%9c%80%e6%b1%82%e6%8c%87%e4%bb%a4" aria-label="require 需求指令"><code>require</code> 需求指令</a></li>
-                    <li>
-                        <a href="#exclude-%e6%8e%92%e9%99%a4%e6%8c%87%e4%bb%a4" aria-label="exclude 排除指令"><code>exclude</code> 排除指令</a></li>
-                    <li>
-                        <a href="#replace-%e6%9b%bf%e6%8d%a2%e6%8c%87%e4%bb%a4" aria-label="replace 替换指令"><code>replace</code> 替换指令</a></li>
-                    <li>
-                        <a href="#retract-%e6%92%a4%e5%9b%9e%e6%8c%87%e4%bb%a4" aria-label="retract 撤回指令"><code>retract</code> 撤回指令</a></li></ul>
+                        <a href="#major-version-suffixes" aria-label="为什么有些路径以 /v2 结尾">为什么有些路径以 /v2 结尾</a></li></ul>
                     </li>
                     <li>
-                        <a href="#%e8%87%aa%e5%8a%a8%e6%9b%b4%e6%96%b0" aria-label="自动更新">自动更新</a>
+                        <a href="#go-%e7%89%88%e6%9c%ac%e6%8c%87%e4%bb%a4" aria-label="go 和 toolchain 如何配合">go 和 toolchain 如何配合</a></li>
+                    <li>
+                        <a href="#require-%e9%9c%80%e6%b1%82%e6%8c%87%e4%bb%a4" aria-label="require 和间接依赖">require 和间接依赖</a><ul>
+                            
+                    <li>
+                        <a href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e5%ae%9e%e9%99%85%e4%bd%bf%e7%94%a8%e7%9a%84%e7%89%88%e6%9c%ac%e6%9b%b4%e9%ab%98" aria-label="为什么实际使用的版本更高">为什么实际使用的版本更高</a></li></ul>
+                    </li>
+                    <li>
+                        <a href="#replace-%e6%9b%bf%e6%8d%a2%e6%8c%87%e4%bb%a4" aria-label="replace 如何替换依赖来源">replace 如何替换依赖来源</a></li>
+                    <li>
+                        <a href="#exclude-%e6%8e%92%e9%99%a4%e6%8c%87%e4%bb%a4" aria-label="exclude、retract 和弃用声明">exclude、retract 和弃用声明</a><ul>
+                            
+                    <li>
+                        <a href="#retract-%e6%92%a4%e5%9b%9e%e6%8c%87%e4%bb%a4" aria-label="作者撤回已发布的版本">作者撤回已发布的版本</a></li></ul>
+                    </li>
+                    <li>
+                        <a href="#%e8%87%aa%e5%8a%a8%e6%9b%b4%e6%96%b0" aria-label="go.sum 记录了什么">go.sum 记录了什么</a></li>
+                    <li>
+                        <a href="#%e6%96%b0%e7%89%88-go-%e7%9a%84%e5%8f%af%e9%80%89%e6%8c%87%e4%bb%a4" aria-label="新版 Go 的可选指令">新版 Go 的可选指令</a>
                     </li>
                 </ul>
             </div>
@@ -361,464 +369,207 @@
     }
 </script>
 
-  <div class="post-content"><ol>
-<li>模块由其根目录中名为<code>go.mod</code>，<code>UTF-8</code>编码文本文件定义。</li>
-<li><code>go.mod</code>文件是面向行的。每行包含一个指令，由关键字后跟参数组成。例如：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span><span class="lnt">7
-</span><span class="lnt">8
-</span><span class="lnt">9
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">my</span><span class="o">/</span><span class="n">thing</span>
+  <div class="post-content"><h2 id="从一份-gomod-开始">从一份 go.mod 开始<a hidden class="anchor" aria-hidden="true" href="#从一份-gomod-开始">#</a></h2>
+<p>在项目里看到 <code>import &quot;github.com/google/go-cmp/cmp&quot;</code>，为什么 <code>go.mod</code> 中写的是 <code>github.com/google/go-cmp</code>？前者指向具体的包，后者指向提供这个包的模块。版本号由模块统一管理。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">compare</span>
 </span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.12</span>
+</span></span><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.18</span>
 </span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">other</span><span class="o">/</span><span class="n">thing</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.2</span>
-</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">new</span><span class="o">/</span><span class="n">thing</span><span class="o">/</span><span class="n">v2</span> <span class="n">v2</span><span class="p">.</span><span class="mf">3.4</span>
-</span></span><span class="line"><span class="cl"><span class="n">exclude</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">old</span><span class="o">/</span><span class="n">thing</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">bad</span><span class="o">/</span><span class="n">thing</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">good</span><span class="o">/</span><span class="n">thing</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span>
-</span></span><span class="line"><span class="cl"><span class="n">retract</span> <span class="p">[</span><span class="n">v1</span><span class="p">.</span><span class="mf">9.0</span><span class="p">,</span> <span class="n">v1</span><span class="p">.</span><span class="mf">9.5</span><span class="p">]</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="3">
-<li>前导关键字可以从相邻行中分解出来以创建一个块，就像在Go import中一样。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">require</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">new</span><span class="o">/</span><span class="n">thing</span><span class="o">/</span><span class="n">v2</span> <span class="n">v2</span><span class="p">.</span><span class="mf">3.4</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">old</span><span class="o">/</span><span class="n">thing</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="4">
-<li><code>go.mod</code>文件被设计为人类可读和机器可写。go命令提供了几个更改<code>go.mod</code>文件的子命令。例如：
-<ul>
-<li><code>go get</code>可以升级或降级特定的依赖项。</li>
-<li>加载模块图的命令将在需要时自动更新<code>go.mod</code>。</li>
-<li><code>go mod edit</code>可以执行低级编辑。</li>
-</ul>
-</li>
-<li>主模块以及使用本地文件路径指定的任何替换指令替换都需要一个<code>go.mod</code>文件。但是，缺少明确的<code>go.mod</code>文件的模块可能仍然需要作为依赖项，或者用作使用模块。</li>
-</ol>
-<h2 id="词汇元素">词汇元素<a hidden class="anchor" aria-hidden="true" href="#词汇元素">#</a></h2>
-<ol>
-<li>对一个<code>go.mod</code>文件进行分析，其内容被分成标记形式。</li>
-<li>有几种标记：空格、注释、标点符号、关键字、标识符和字符串。
-<ol>
-<li><strong>空白</strong>：由空格(U+0020)、制表符(U+0009)、回车(U+000D)和换行符(U+000A)组成。
-<ul>
-<li>除了换行符之外的空白字符没有任何作用，除非分隔本来与其他组合的标记。</li>
-<li>换行符是重要的标记。</li>
-</ul>
-</li>
-<li><strong>注释</strong>：以<code>//</code>开始到行尾。<code>/**/</code>注释不允许添加注释文案。</li>
-<li><strong>标点符号</strong>：包括（<code>,</code>）和<code>=&gt;</code>。</li>
-<li><strong>关键字</strong>：是区分<code>go.mod</code>文件中不同种类的指令。
-<ul>
-<li>允许的关键字<code>module</code>，<code>go</code>，<code>require</code>，<code>replace</code>，<code>exclude</code>，<code>retract</code>。</li>
-</ul>
-</li>
-<li><strong>标识符</strong>：非空白字符的序列，例如模块路径或语义版本。</li>
-<li><strong>字符串</strong>：带引号的字符序列，有两种字符串：
-<ul>
-<li>以引号(<code>&quot;</code>,U+0022)开头和结尾的解释字符串。
-<ul>
-<li>解释的字符串可能包含由反斜杠(<code>\</code>,U+005C)后跟另一个字符组成的转义序列。</li>
-<li>转义引号(<code>\&quot;</code>)不会终止已解释的字符串。</li>
-<li>解释字符串的不带引号的值是引号之间的字符序列，每个转义序列都被反斜杠后面的字符\&ldquo;替换（例如，被替换为&rdquo;，<code>\n</code>被替换为n）。</li>
-</ul>
-</li>
-<li>以重音符 (`,U+0060)开头和结尾的原始字符串。
-<ul>
-<li>相比之下，原始字符串的不带引号的值只是重音符之间的字符序列，反斜杠在原始字符串中没有特殊含义。</li>
-</ul>
-</li>
-</ul>
-</li>
-</ol>
-</li>
-<li>标识符和字符串在<code>go.mod</code>语法中是可以互换的。</li>
-</ol>
+</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">google</span><span class="o">/</span><span class="n">go</span><span class="o">-</span><span class="n">cmp</span> <span class="n">v0</span><span class="p">.</span><span class="mf">6.0</span>
+</span></span></code></pre></div><p>从上往下读，当前模块的路径是 <code>example.com/compare</code>，代码使用 Go 1.18 的语言语义，依赖 <code>github.com/google/go-cmp</code> 至少 <code>v0.6.0</code>。这里的版本用于演示，下一篇会从源码生成这条依赖。</p>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>指令</th>
+<th>解决的问题</th>
+<th>版本提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module</code></td>
+<td>其他代码怎么导入这个模块中的包</td>
+<td>基本指令</td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td>代码使用哪个语言版本，最低需要哪个 Go 版本</td>
+<td>Go 1.21 起严格执行最低版本要求</td>
+</tr>
+<tr>
+<td><code>require</code></td>
+<td>构建需要哪些模块及其最低版本</td>
+<td>基本指令</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>构建时从哪个位置读取某个依赖的源码</td>
+<td>基本指令</td>
+</tr>
+<tr>
+<td><code>exclude</code></td>
+<td>当前主模块要排除依赖的哪个版本</td>
+<td>基本指令</td>
+</tr>
+<tr>
+<td><code>retract</code></td>
+<td>作者不再推荐使用自己发布的哪些版本</td>
+<td>Go 1.16+</td>
+</tr>
+<tr>
+<td><code>toolchain</code></td>
+<td>在这个项目里建议使用哪个工具链</td>
+<td>Go 1.21+</td>
+</tr>
+<tr>
+<td><code>godebug</code></td>
+<td>为主程序或测试设置兼容行为的默认值</td>
+<td>Go 1.23+</td>
+</tr>
+<tr>
+<td><code>tool</code></td>
+<td>哪些命令行工具随项目管理</td>
+<td>Go 1.24+</td>
+</tr>
+<tr>
+<td><code>ignore</code></td>
+<td>包模式匹配时跳过哪些目录</td>
+<td>Go 1.25+</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中的版本提示针对识别相应指令的工具链。需要继续用 Go 1.18 构建的项目，不能直接把所有新指令写进同一个文件。完整语法见 <a href="https://go.dev/doc/modules/gomod-ref" target="_blank" rel="noopener">go.mod 文件参考</a>。</p>
 <h2 id="模块路径和版本">模块路径和版本<a hidden class="anchor" aria-hidden="true" href="#模块路径和版本">#</a></h2>
-<ol>
-<li><code>go.mod</code>文件中的大多数标识符和字符串要么是模块路径，要么是版本。</li>
-<li>模块路径必须满足以下要求：
-<ul>
-<li>路径必须由一个或多个以斜线(<code>/</code>,U+002F)分隔的路径元素组成，它不能以斜线开头或结尾。</li>
-<li>每个路径是由多个ASCII字母，ASCII数字或非空字符串，和有限的ASCII标点符号（<strong><code>-</code></strong>、<strong><code>.</code></strong>、<strong><code>_</code></strong>、<strong><code>~</code></strong>）。</li>
-<li>路径元素不能以点(<strong><code>.</code></strong>, U+002E)开始或结束。</li>
-<li>直到第一个点的元素前缀不能是Windows上的保留文件名，无论大小写（<code>CON</code>、<code>com1</code>、<code>NuL</code>等），不能以<code>con.</code>或<code>com1.</code>或<code>Nul.</code>等开头。</li>
-<li>第一个点之前的元素前缀不得以波浪号(<strong><code>~</code></strong>)后跟一个或多个数字（如<code>EXAMPL~1.COM</code>）结尾。</li>
+<h3 id="module模块指令">module 决定导入路径<a hidden class="anchor" aria-hidden="true" href="#module模块指令">#</a></h3>
+<p><code>module</code> 在一个 <code>go.mod</code> 中只声明一次。模块路径加上包相对模块根目录的路径，就得到包的导入路径。准备发布的模块应使用可供 Go 工具定位的路径，例如 <code>github.com/用户名/仓库名</code>，不加 <code>https://</code>。</p>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>仓库中的文件</th>
+<th>模块声明</th>
+<th>导入路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>greetings.go</code></td>
+<td><code>example.com/greetings</code></td>
+<td><code>example.com/greetings</code></td>
+</tr>
+<tr>
+<td><code>format/text.go</code></td>
+<td><code>example.com/greetings</code></td>
+<td><code>example.com/greetings/format</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="major-version-suffixes">为什么有些路径以 /v2 结尾<a hidden class="anchor" aria-hidden="true" href="#major-version-suffixes">#</a></h3>
+<p>普通 Go 模块的 <code>v0</code> 和 <code>v1</code> 共用原路径。发布不兼容的 <code>v2</code> 时，需要把主版本号加到模块路径末尾。调用方也要更新 <code>import</code>，这样新旧版本可以在同一个程序中共存。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">require</span> <span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">3.0</span>
+</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span><span class="o">/</span><span class="n">v2</span> <span class="n">v2</span><span class="p">.</span><span class="mf">0.0</span>
+</span></span><span class="line"><span class="cl"><span class="p">)</span>
+</span></span></code></pre></div><p><code>v1.3.0</code> 中的三段分别表示主版本、次版本和补丁版本。还没打标签的提交可以由 Go 自动生成伪版本，包含版本前缀、UTC 时间戳和提交标识。指定分支或提交时，交给 <code>go get</code> 解析，避免手写伪版本。<code>gopkg.in</code> 等特殊路径规则见<a href="https://go.dev/ref/mod#major-version-suffixes" target="_blank" rel="noopener">主版本后缀</a>。</p>
+<h2 id="go-版本指令">go 和 toolchain 如何配合<a hidden class="anchor" aria-hidden="true" href="#go-版本指令">#</a></h2>
+<p>下面是另一个项目的版本配置，适用于 Go 1.21 及以上。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.22</span><span class="p">.</span><span class="mi">0</span>
+</span></span><span class="line"><span class="cl"><span class="n">toolchain</span> <span class="n">go1</span><span class="p">.</span><span class="mf">23.2</span>
+</span></span></code></pre></div><ul>
+<li><code>go 1.22.0</code> 要求至少 Go 1.22.0，并决定模块内代码默认使用的语言语义。例如 Go 1.22 对循环中新声明的变量采用逐轮独立的语义。</li>
+<li><code>toolchain go1.23.2</code> 建议在这个模块作为主模块时使用 Go 1.23.2。默认启用自动选择时，更高版本的工具链可以继续使用。下游依赖这个库时不会继承这条建议。</li>
 </ul>
-</li>
-<li>如果模块路径出现在<code>require</code>指令中并且没有被替换，或者模块路径出现在<code>replace</code>指令的右侧，则该<code>go</code>命令可能需要下载具有该路径的模块，并且必须满足一些附加要求。
+<p>从 Go 1.21 开始，<code>go</code> 行可以包含补丁版本，声明 <code>go 1.21</code> 及以上的模块，其 <code>go</code> 版本还必须不低于依赖模块的要求。升级依赖时如果发现 <code>go</code> 行也提高了，先查看新依赖的最低要求。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看当前目录实际使用的工具链</span>
+</span></span><span class="line"><span class="cl">go version
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># Go 1.21+ 只用本机这套工具链测试，版本不足时直接报错</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOTOOLCHAIN</span><span class="o">=</span><span class="nb">local</span> <span class="nv">GOWORK</span><span class="o">=</span>off go <span class="nb">test</span> ./...
+</span></span></code></pre></div><p><code>GOTOOLCHAIN=local</code> 不会自动回退到 <code>go</code> 行写的旧版本。要验证 Go 1.18 兼容性，需要实际使用 Go 1.18 运行测试。参见 <a href="https://go.dev/doc/toolchain#select" target="_blank" rel="noopener">Go 工具链选择规则</a> 和 <a href="/posts/golang/install/install/">WSL 多版本配置</a>。</p>
+<h2 id="require-需求指令">require 和间接依赖<a hidden class="anchor" aria-hidden="true" href="#require-需求指令">#</a></h2>
+<p>假设业务代码导入了 <code>example.com/client</code> 中的包，后者又导入了 <code>example.com/codec</code> 中的包。整理依赖后，主模块可能出现以下两行。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">require</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">client</span> <span class="n">v1</span><span class="p">.</span><span class="mf">3.0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">codec</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.0</span> <span class="o">//</span> <span class="n">indirect</span>
+</span></span></code></pre></div><p><code>// indirect</code> 表示主模块中的包没有直接导入这个模块提供的包。主模块自己的测试也可能形成直接依赖。声明 <code>go 1.17</code> 及以上的模块通常会显式记录更多间接依赖，帮助 Go 裁剪模块图、按需加载依赖信息。</p>
+<p>不要根据 <code>// indirect</code> 手工删除依赖。修改导入后运行 <code>go mod tidy</code>，再用 <code>go mod why -m</code> 查看保留原因。</p>
+<h3 id="为什么实际使用的版本更高">为什么实际使用的版本更高<a hidden class="anchor" aria-hidden="true" href="#为什么实际使用的版本更高">#</a></h3>
+<p>最小版本选择（MVS）对<strong>同一个模块路径</strong>选取满足所有最低版本要求的最低版本。下面的箭头表示左侧模块对右侧模块的要求。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">                app
+</span></span><span class="line"><span class="cl">               /   \
+</span></span><span class="line"><span class="cl">              v     v
+</span></span><span class="line"><span class="cl">       B v1.0.0     C v1.0.0
+</span></span><span class="line"><span class="cl">           |            |
+</span></span><span class="line"><span class="cl">           v            v
+</span></span><span class="line"><span class="cl">       D v1.2.0     D v1.5.0
+</span></span></code></pre></div><p>B 要求 D 至少为 <code>v1.2.0</code>，C 要求 D 至少为 <code>v1.5.0</code>。一次构建只会为这个路径选一个版本，因此最终选择 <strong>D v1.5.0</strong>。即使仓库已有 <code>v1.9.0</code>，普通构建也不会主动升级到它。如果 C 依赖的是 <code>D/v2</code>，它和 D 的路径不同，就会分别选择版本。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看模块之间声明的版本要求</span>
+</span></span><span class="line"><span class="cl">go mod graph
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看最后选中的版本，含替换信息</span>
+</span></span><span class="line"><span class="cl">go list -m all
+</span></span></code></pre></div><p><a href="https://go.dev/ref/mod#minimal-version-selection" target="_blank" rel="noopener">最小版本选择算法</a>也用于工作区。联调时多个主模块会共同参与版本选择。</p>
+<h2 id="replace-替换指令">replace 如何替换依赖来源<a hidden class="anchor" aria-hidden="true" href="#replace-替换指令">#</a></h2>
+<p>下面四种写法是<strong>独立示例，按需要选一种</strong>。假设项目已经依赖 <code>example.com/greetings</code>。</p>
+<p><strong>所有版本都使用本地副本</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="o">=&gt;</span> <span class="p">..</span><span class="o">/</span><span class="n">greetings</span>
+</span></span></code></pre></div><p><strong>仅替换一个版本为本地副本</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.0</span> <span class="o">=&gt;</span> <span class="p">..</span><span class="o">/</span><span class="n">greetings</span>
+</span></span></code></pre></div><p><strong>所有版本都改用指定的远程版本</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.1</span>
+</span></span></code></pre></div><p><strong>仅替换指定版本为远程版本</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.0</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.1</span>
+</span></span></code></pre></div><p>左侧决定匹配范围，右侧决定源码来源。右侧为本地路径时，相对路径从这份 <code>go.mod</code> 所在目录计算，目标目录需要有 <code>go.mod</code>，路径后不带版本。远程模块路径后必须指定版本。替换模块的 <code>module</code> 声明应与被替换模块的路径一致。</p>
+<p>同一条左侧路径和版本指向两个不同目标会报 <code>conflicting replacements</code>。仅添加 <code>replace</code> 也不会引入新依赖，仍需通过 <code>require</code> 或依赖图中的其他要求引入模块。</p>
+<p>只在一个项目里临时调试依赖时，可以用 <code>replace</code>。需要同时修改多个本地模块时，建议用 <a href="../go-work/#use%e6%8c%87%e4%bb%a4">go.work 的 use 指令</a> 把它们加入同一个工作区，避免将本地路径写进项目的 <code>go.mod</code>。</p>
+<p>下游项目不会继承依赖模块中的 <code>replace</code> 和 <code>exclude</code>。</p>
+<h2 id="exclude-排除指令">exclude、retract 和弃用声明<a hidden class="anchor" aria-hidden="true" href="#exclude-排除指令">#</a></h2>
+<p><strong>使用方排除依赖的某个版本</strong>。例如当前项目暂时不能使用 <code>v1.2.0</code>，可在主模块中排除它，再选一个可用版本并测试。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">exclude</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.0</span>
+</span></span></code></pre></div><h3 id="retract-撤回指令">作者撤回已发布的版本<a hidden class="anchor" aria-hidden="true" href="#retract-撤回指令">#</a></h3>
+<p>如果自己发布的 <code>v1.2.0</code> 有问题，在本模块的 <code>go.mod</code> 中说明原因，然后发布包含这条声明的新版本，例如 <code>v1.2.1</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">retract</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.0</span> <span class="o">//</span> <span class="err">空名称会导致程序崩溃</span>
+</span></span></code></pre></div><p>也可以用 <code>retract [v1.1.0, v1.2.0]</code> 撤回包含两端的版本区间。Go 在选择 <code>@latest</code> 时会避开已撤回的版本，已有项目仍可显式使用旧版本。历史标签应保留。</p>
+<p><strong>整个模块停止维护</strong>时，可以在 <code>module</code> 上方用 <code>Deprecated:</code> 说明替代方案。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="c1">// Deprecated: 请迁移到 example.com/greetings/v2。
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">greetings</span>
+</span></span></code></pre></div><h2 id="自动更新">go.sum 记录了什么<a hidden class="anchor" aria-hidden="true" href="#自动更新">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go.mod</code></td>
+<td>本模块需要什么，依赖从哪里获取</td>
+</tr>
+<tr>
+<td><code>go.sum</code></td>
+<td>下载的模块内容和模块描述文件，是否与已记录的哈希一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如 <code>github.com/google/go-cmp v0.6.0/go.mod</code> 对应模块描述文件的哈希，<code>github.com/google/go-cmp v0.6.0</code> 对应模块源码压缩包内容的哈希。解析依赖图时可能读取多个版本的描述文件，所以同一路径出现多个版本很正常。<strong>不能从 go.sum 判断最终选中的版本</strong>，应查看 <code>go list -m all</code>。</p>
+<p>通常把 <code>go.mod</code> 和生成的 <code>go.sum</code> 一起提交。只有标准库和本地目录依赖时可能没有 <code>go.sum</code>。自 Go 1.16 起，<code>go build</code>、<code>go test</code> 默认不会帮你补齐缺失的 <code>go.mod</code> 依赖。主动调整版本用 <code>go get</code>，根据代码整理用 <code>go mod tidy</code>。详见 <a href="https://go.dev/ref/mod#authenticating" target="_blank" rel="noopener">Go 模块校验规则</a>。</p>
+<h2 id="新版-go-的可选指令">新版 Go 的可选指令<a hidden class="anchor" aria-hidden="true" href="#新版-go-的可选指令">#</a></h2>
+<p>下面三项按需使用，分别要求不同版本的工具链。</p>
 <ul>
-<li>前导路径元素（直到第一个斜杠，如果有的话），按照约定，域名必须只包含小写ASCII字母、ASCII数字、点（<code>.</code>,U+002E）和破折号（<code>-</code>,U+002D）它必须至少包含一个点，并且不能以破折号开头。</li>
-<li>对于形式的最终路径元素<code>/vN</code>在那里<code>N</code>是数字（ASCII数字和点），<code>N</code>不得带前导零的开始，一定不能<code>/v1</code>，一定不能包含任何圆点。
-<ul>
-<li>对于以<code>gopkg.in/</code>开头的路径，此要求将替换为路径遵循<a href="https://gopkg.in/" target="_blank" rel="noopener">gopkg.in</a>服务约定的要求。</li>
+<li><a href="https://go.dev/doc/go1.23" target="_blank" rel="noopener">Go 1.23</a> 的 <code>godebug</code> 可为主程序和测试设置兼容行为，例如 <code>godebug default=go1.22</code>。工作区生效时由 <code>go.work</code> 中的设置控制。</li>
+<li><a href="https://go.dev/doc/go1.24" target="_blank" rel="noopener">Go 1.24</a> 的 <code>tool</code> 记录项目工具的包路径，例如 <code>tool golang.org/x/tools/cmd/stringer</code>。版本由模块依赖管理，可以用 <code>go get -tool</code> 添加，再用 <code>go tool stringer</code> 调用。</li>
+<li><a href="https://go.dev/doc/go1.25" target="_blank" rel="noopener">Go 1.25</a> 的 <code>ignore ./generated</code> 会让 <code>./...</code> 等包模式跳过根目录的 <code>generated</code> 子树。忽略匹配不会把文件从发布压缩包中移除。</li>
 </ul>
-</li>
-</ul>
-</li>
-<li><code>go.mod</code>文件中的版本可能是规范的或非规范的，规范版本以字母<code>v</code>开头，后跟符合<a href="https://semver.org/spec/v2.0.0.html" target="_blank" rel="noopener">语义版本控制2.0.0</a>规范的语义版本。</li>
-<li>非规范版本只允许在主模块的<code>go.mod</code>文件中，该<code>go</code>命令将尝试时，它会自动用等效的规范版本替换每个非规范版本更新的<code>go.mod</code>文件。</li>
-<li>在一个模块路径与版本相关的地方（如<code>require</code>，<code>replace</code>和<code>exclude</code>指令），最后的路径元素必须与版本是一致的，请参阅<a href="#major-version-suffixes">主要版本后缀</a>。</li>
-</ol>
-<h2 id="语法">语法<a hidden class="anchor" aria-hidden="true" href="#语法">#</a></h2>
-<ol>
-<li><code>go.mod</code>下面使用扩展巴科斯-诺尔形式(EBNF)指定语法。有关EBNF语法的详细信息，请参阅<a href="https://golang.google.cn/ref/spec#Notation" target="_blank" rel="noopener">Go语言规范中</a>的符号部分。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span><span class="lnt">7
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">GoMod </span><span class="o">=</span> <span class="p">{</span> <span class="k">Directive </span><span class="p">}</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">Directive </span><span class="o">=</span> <span class="k">ModuleDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">GoDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">RequireDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">ExcludeDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">ReplaceDirective </span><span class="p">|</span>
-</span></span><span class="line"><span class="cl">            <span class="k">RetractDirective </span><span class="p">.</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="2">
-<li>换行，标识符和字符串分别标注<code>newline</code>，<code>ident</code>和 <code>string</code>。</li>
-<li>模块路径和版本用<code>ModulePath</code>和表示<code>Version</code>。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">ModulePath </span><span class="o">=</span> <span class="k">ident </span><span class="p">|</span> <span class="k">string </span><span class="p">.</span> <span class="err">/*</span> <span class="k">see restrictions above </span><span class="err">*/</span>
-</span></span><span class="line"><span class="cl"><span class="k">Version </span><span class="o">=</span> <span class="k">ident </span><span class="p">|</span> <span class="k">string </span><span class="p">.</span>    <span class="err">/*</span> <span class="k">see restrictions above </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="module模块指令"><code>module</code>模块指令<a hidden class="anchor" aria-hidden="true" href="#module模块指令">#</a></h3>
-<ol>
-<li>一个<code>module</code>指令定义了主模块的路径。一个<code>go.mod</code>文件必须只包含一个<code>module</code>指令。</li>
-<li><code>module</code>指令定义了模块名称：
-<ul>
-<li><code>ModuleDirective = &quot;module&quot; ( ModulePath | &quot;(&quot; newline ModulePath newline &quot;)&quot; ) newline .</code></li>
-</ul>
-</li>
-<li>示例：</li>
-</ol>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">module</span> <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span>
-</span></span></code></pre></div>
+
 
 <p><details >
-  <summary markdown="span"><code>Deprecated</code>：弃用标志</summary>
-  <blockquote>
-<ol>
-<li>可以在<code>Deprecated:</code>段落开头包含字符串（区分大小写）的注释块中将模块标记为已弃用。</li>
-<li>弃用消息在冒号之后开始并运行到段落的末尾。注释可能出现在<code>module</code>指令之前或之后出现在同一行。</li>
-<li>示例：</li>
-</ol>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="c1">// Deprecated: 改用 example.com/mod/v2
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">mod</span>
-</span></span></code></pre></div><ol start="4">
-<li>从Go 1.17开始，<code>go list -m -u</code>检查构建列表中所有弃用模块的信息。<code>go get</code>检查构建在命令行上命名的包所需的不推荐使用的模块。</li>
-<li>当该go命令检索模块的弃用信息时，它会从与@latest版本查询匹配的版本加载go.mod文件，而不考虑撤回的或排除的。go命令从同一个go.mod文件加载撤回。</li>
-<li>要弃用模块，作者可以添加<code>// Deprecated:</code>评论并标记新版本。作者可能会在更高版本中更改或删除弃用消息。</li>
-<li>弃用适用于模块的所有次要版本。以<code>v2</code>为例，主版本高于被认为是单独的模块，因为它们的主版本后缀为它们提供了不同的模块路径。</li>
-<li>弃用消息旨在通知用户该模块不再受支持并提供迁移说明，例如迁移到最新的主要版本。不能弃用单个次要版本和补丁版本，retract可能更适合单个版本。</li>
-</ol>
-</blockquote>
+  <summary markdown="span">文件语法、注释和旧版行为</summary>
+  <p><code>go.mod</code> 使用 UTF-8，每条指令通常独占一行。相同指令可以用圆括号分组，例如多个 <code>require</code>。注释以 <code>//</code> 开始，不支持 <code>/* ... */</code>。路径、版本和带引号字符串的完整规则见 <a href="https://go.dev/ref/mod#go-mod-file" target="_blank" rel="noopener">go.mod 语法</a>。</p>
+<p>旧项目可能保留 Go 1.15 及更早版本自动修复依赖的用法。现代项目建议显式整理并检查差异。只需要排版时可以用 <code>go mod edit -fmt</code>。</p>
 
 </details></p>
 
-<h3 id="go-版本指令"><code>go</code> 版本指令<a hidden class="anchor" aria-hidden="true" href="#go-版本指令">#</a></h3>
-<ol>
-<li>一个<code>go</code>指令表明一个模块是在假设Go的给定版本的语义的情况下编写的。</li>
-<li>版本必须是有效的Go发布版本：一个正整数，后跟一个点和一个非负整数（例如，<code>1.9</code>,<code>1.14</code>）。示例：<code>go 1.14</code>。</li>
-<li><code>go</code>指令最初旨在支持Go语言的向后不兼容更改（请参阅<a href="https://golang.google.cn/design/28221-go2-transitions" target="_blank" rel="noopener">Go 2 transition</a>）。</li>
-<li>自引入模块以来，没有发生不兼容的语言更改，但该<code>go</code>指令仍然影响新语言功能的使用：
-<ol>
-<li>对于模块内的包，编译器拒绝使用在<code>go</code>指令指定的版本之后引入的语言功能。例如，如果一个模块有指令<code>go 1.12</code>，它的包可能不会使用像<code>1_000_000</code> Go 1.13中引入的数字文字。</li>
-<li>如果较旧的Go版本构建模块的包之一并遇到编译错误，则该错误会指出该模块是为较新的Go版本编写的。假设一个模块有<code>go 1.13</code>一个包使用数字文字<code>1_000_000</code>。如果该包是用Go 1.12构建的，编译器会注意到代码是为Go 1.13编写的。</li>
-<li>在<code>go 1.17</code>或更高版本：
-<ul>
-<li><code>go.mod</code>文件为每个模块包含一个显式的<code>require</code>指令，该指令提供由主模块中的包或测试传递导入的任何包。（在<code>go 1.16</code>及更低版本中，仅当最小版本选择会选择不同版本时才包含间接依赖项。）此额外信息启用模块图修剪和延迟模块加载。</li>
-<li>由于可能存在<code>// indirect</code>比以前<code>go</code>版本更多的依赖项 ，因此间接依赖项记录在<code>go.mod</code>文件中的单独块中。</li>
-<li><code>go mod vendor</code>省略了vendor依赖的go.mod和go.sum文件。（这允许在vendor的子目录中调用go命令来识别正确的主模块。）</li>
-<li><code>go mod vendor</code>将<code>go</code>每个依赖项<code>go.mod</code>文件的版本记录在<code>vendor/modules.txt</code>。</li>
-</ul>
-</li>
-</ol>
-</li>
-<li>一个<code>go.mod</code>文件最多可以包含一个<code>go</code>指令。如果当前Go版本不存在，大多数命令会添加一个<code>go</code>指令。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">GoDirective </span><span class="o">=</span> <span class="s2">&#34;go&#34;</span> <span class="k">GoVersion newline </span><span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">GoVersion </span><span class="o">=</span> <span class="k">string </span><span class="p">|</span> <span class="k">ident </span><span class="p">.</span>  <span class="err">/*</span> <span class="k">valid release version</span><span class="err">;</span> <span class="k">see above </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="require-需求指令"><code>require</code> 需求指令<a hidden class="anchor" aria-hidden="true" href="#require-需求指令">#</a></h3>
-<ol>
-<li>一个<code>require</code>指令声明一个给定的模块依赖的最低版本。对于每个所需的模块版本，<code>go</code>命令加载该版本的<code>go.mod</code>文件并合并来自该文件的<code>require</code>。加载所有<code>require</code>后，<code>go</code>命令将使用最小版本选择 (MVS)解决它们以生成构建列表。</li>
-<li><code>go</code>命令会自动为某些require添加<code>// indirect</code>间接依赖注释。<code>// indirect</code>表示主模块中的任何包都不会直接导入所需模块中的包。</li>
-<li>如果<code>go</code>指令指定<code>go 1.16</code>或更低版本，则当所选模块的版本高于主模块的其他依赖项已经暗示（传递）的版本时，go命令会添加一个<code>indirect</code>。这可能是由于显式升级（<code>go get -u ./...</code>）、删除了先前强加要求的其他依赖项（<code>go mod tidy</code>），或者导入了一个包而没有相应要求的依赖项<code>go.mod</code>文件（例如完全缺少<code>go.mod</code>文件的依赖项）</li>
-<li>在<code>go 1.17</code>及更高版本中，go命令为每个模块添加了一个<code>indirect</code>，该模块提供由主模块中的包或测试导入（甚至<code>indirect</code>）的任何包，或作为参数传递给<code>go get</code>。 这些更全面的要求支持模块图修剪和延迟模块加载。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">RequireDirective </span><span class="o">=</span> <span class="s2">&#34;require&#34;</span> <span class="p">(</span> <span class="k">RequireSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">RequireSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">RequireSpec </span><span class="o">=</span> <span class="k">ModulePath Version newline </span><span class="p">.</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="5">
-<li>示例：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">require</span> <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">crypto</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span> <span class="o">//</span> <span class="n">indirect</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">text</span> <span class="n">v1</span><span class="p">.</span><span class="mf">6.7</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="exclude-排除指令"><code>exclude</code> 排除指令<a hidden class="anchor" aria-hidden="true" href="#exclude-排除指令">#</a></h3>
-<ol>
-<li><code>exclude</code>指令防止模块版本被<code>go</code>命令加载。(排除指定的模块版本)</li>
-<li>从<code>Go 1.16</code>开始，如果任何<code>go.mod</code>文件中的<code>require</code>指令引用的版本被主模块的<code>go.mod</code>文件中的<code>exclude</code>指令排除，则该<code>require</code>将被忽略。</li>
-<li>这可能会导致像<code>go get</code>和<code>go mod tidy</code>这样的命令将更高版本的新要求添加到<code>go.mod</code>，如果合适，带有<code>// indirect</code>。</li>
-<li>在<code>Go 1.16</code>之前，如果一个排除的版本被<code>require</code>指令引用，<code>go</code>命令会列出模块的可用版本（如go list -m -versions所示）并加载下一个更高的非排除版本。这可能导致不确定的版本选择，因为下一个更高的版本可能会随着时间的推移而改变。为此目的，发行版和预发行版都被考虑在内，但伪版本则不然。如果没有更高版本，<code>go</code>命令报错。</li>
-<li><code>exclude</code>指令仅适用于主模块的<code>go.mod</code>文件，在其他模块中被忽略。有关详细信息，请参阅最小版本选择。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">ExcludeDirective </span><span class="o">=</span> <span class="s2">&#34;exclude&#34;</span> <span class="p">(</span> <span class="k">ExcludeSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">ExcludeSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">ExcludeSpec </span><span class="o">=</span> <span class="k">ModulePath Version newline </span><span class="p">.</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="6">
-<li>示例：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">exclude</span> <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">exclude</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">crypto</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">text</span> <span class="n">v1</span><span class="p">.</span><span class="mf">6.7</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="replace-替换指令"><code>replace</code> 替换指令<a hidden class="anchor" aria-hidden="true" href="#replace-替换指令">#</a></h3>
-<ol>
-<li><code>replace</code>指令用在别处找到的内容替换模块的特定版本或模块的所有版本的内容。以使用另一个模块路径和版本或特定于平台的文件路径来指定替换。</li>
-<li>如果箭头左侧(<code>=&gt;</code>)存在某个版本，则仅替换该模块的特定版本。其他版本将正常访问。如果省略左版本，则替换模块的所有版本。</li>
-<li>如果箭头右侧的路径是绝对或相对路径（以<code>./</code>或<code>../</code>开头），则解释为替换模块根目录的本地文件路径，必须包含一个<code>go.mod</code>文件。在这种情况下必须省略替换版本。</li>
-<li>如果右侧的路径不是本地路径，则必须是有效的模块路径。在这种情况下，需要一个版本。相同的模块版本不得出现在构建列表中。</li>
-<li>不管替换是用本地路径还是模块路径指定的，如果替换模块有<code>go.mod</code>文件，它的<code>module</code>指令必须匹配它替换的模块路径。</li>
-<li><code>replace</code>指令仅适用于主模块的<code>go.mod</code>文件，在其他模块中被忽略。有关详细信息，请参阅最小版本选择。</li>
-<li>如果有多个主模块，则应用所有主模块的 go.mod 文件。 不允许跨主模块冲突的替换指令，并且必须在 go.work 文件的替换中删除或覆盖。</li>
-<li>请注意，单独的<code>replace</code>指令不会将模块添加到模块图中。在主模块的<code>go.mod</code>文件或依赖项的<code>go.mod</code>文件中，还需要引用替换模块版本的require指令。如果不需要左侧的模块版本，则替换指令无效。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">ReplaceDirective </span><span class="o">=</span> <span class="s2">&#34;replace&#34;</span> <span class="p">(</span> <span class="k">ReplaceSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">ReplaceSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">ReplaceSpec </span><span class="o">=</span> <span class="k">ModulePath </span><span class="p">[</span> <span class="k">Version </span><span class="p">]</span> <span class="s2">&#34;=&gt;&#34;</span> <span class="k">FilePath newline</span>
-</span></span><span class="line"><span class="cl">            <span class="p">|</span> <span class="k">ModulePath </span><span class="p">[</span> <span class="k">Version </span><span class="p">]</span> <span class="s2">&#34;=&gt;&#34;</span> <span class="k">ModulePath Version newline </span><span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">FilePath </span><span class="o">=</span> <span class="err">/*</span> <span class="k">platform-specific relative or absolute file path </span><span class="err">*/</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="9">
-<li>示例：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span><span class="lnt">7
-</span><span class="lnt">8
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">replace</span> <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">replace</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="o">=&gt;</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">4.5</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span> <span class="o">=&gt;</span> <span class="p">.</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">net</span>
-</span></span><span class="line"><span class="cl">    <span class="n">golang</span><span class="p">.</span><span class="n">org</span><span class="o">/</span><span class="n">x</span><span class="o">/</span><span class="n">net</span> <span class="o">=&gt;</span> <span class="p">.</span><span class="o">/</span><span class="n">fork</span><span class="o">/</span><span class="n">net</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="retract-撤回指令"><code>retract</code> 撤回指令<a hidden class="anchor" aria-hidden="true" href="#retract-撤回指令">#</a></h3>
-<ol>
-<li><code>retract</code>指令指示不应依赖由<code>go.mod</code>定义的模块的版本或版本范围。当版本过早发布或版本发布后发现严重问题时，撤回指令很有用。撤回的版本应该在版本控制存储库和模块代理中保持可用，以确保依赖于它们的构建不会被破坏。撤回这个词是从学术文献中借来的：被撤回的研究论文仍然可用，但它有问题，不应作为未来工作的基础。</li>
-<li>当模块版本被撤回时，用户不会使用go get、go mod tidy或其他命令自动升级到它。依赖于撤回版本的构建应该继续工作，但是当用户使用go list -m -u检查更新或使用<code>go get</code>更新相关模块时，会收到撤回通知。</li>
-<li>要撤回一个版本，模块作者应该向<code>go.mod</code>添加一个撤回指令，然后发布一个包含该指令的新版本。新版本必须高于其他发布或预发布版本。也就是说，在考虑撤回之前，<code>@latest</code>版本查询应该解析为新版本。<code>go</code>命令从<code>go list -m -retracted $modpath@latest</code>（其中<code>$modpath</code>是模块路径）显示的版本加载并应用撤回。</li>
-<li>除非使用<code>-retracted</code>标志，否则从go list -m -versions打印的版本列表中隐藏已撤回的版本。解析<code>@&gt;=v1.2.3</code>或<code>@latest</code>之类的版本查询时，将排除撤回的版本。</li>
-<li>包含撤回的版本可能会撤回自己。如果模块的最高发行版或预发行版自行收回，则在排除收回的版本后，<code>@latest</code>查询将解析为较低版本。</li>
-<li>例如，考虑模块<code>example.com/m</code>的作者意外发布版本<code>v1.0.0</code>的情况。为了防止用户升级到<code>v1.0.0</code>，作者可以在<code>go.mod</code>中添加两个撤消指令，然后将撤回标记为<code>v1.0.1</code>。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">retract</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span> <span class="o">//</span> <span class="err">意外发布</span>
-</span></span><span class="line"><span class="cl">    <span class="n">v1</span><span class="p">.</span><span class="mf">0.1</span> <span class="o">//</span> <span class="err">仅包含撤回</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="7">
-<li>当用户运行<code>go get example.com/m@latest</code>时，<code>go</code>命令从<code>v1.0.1</code>读取撤回，现在是最高版本。<code>v1.0.0</code>和<code>v1.0.1</code>都已撤回，因此<code>go</code>命令将升级（或降级！）到下一个最高版本，可能是<code>v0.9.5</code>。</li>
-<li>撤回指令可以使用单个版本（如<code>v1.0.0</code>）或具有上下限的封闭区间版本编写，由<code>[</code>和<code>]</code>分隔（如<code>[v1.1.0, v1.2.0]</code>）。单个版本相当于上下限相同的区间。像其他指令一样，多个撤回指令可以组合在一个块中，由（在一行的末尾和）在它自己的行上分隔。</li>
-<li>每个撤回指令都应该有一个注释来解释撤回的理由，尽管这不是强制性的。<code>go</code>命令可能会在有关撤回版本的警告和<code>go</code>列表输出中显示撤回注释。撤回注释可以写在撤回指令的正上方（中间没有空行），也可以写在同一行之后。如果注释出现在块上方，则它适用于块内没有自己注释的所有撤回指令。撤回注释可能跨越多行。</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-ebnf" data-lang="ebnf"><span class="line"><span class="cl"><span class="k">RetractDirective </span><span class="o">=</span> <span class="s2">&#34;retract&#34;</span> <span class="p">(</span> <span class="k">RetractSpec </span><span class="p">|</span> <span class="s2">&#34;(&#34;</span> <span class="k">newline </span><span class="p">{</span> <span class="k">RetractSpec </span><span class="p">}</span> <span class="s2">&#34;)&#34;</span> <span class="k">newline </span><span class="p">)</span> <span class="p">.</span>
-</span></span><span class="line"><span class="cl"><span class="k">RetractSpec </span><span class="o">=</span> <span class="p">(</span> <span class="k">Version </span><span class="p">|</span> <span class="s2">&#34;[&#34;</span> <span class="k">Version </span><span class="s2">&#34;,&#34;</span> <span class="k">Version </span><span class="s2">&#34;]&#34;</span> <span class="p">)</span> <span class="k">newline </span><span class="p">.</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="10">
-<li>示例：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span><span class="lnt">6
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">retract</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span>
-</span></span><span class="line"><span class="cl"><span class="n">retract</span> <span class="p">[</span><span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">v1</span><span class="p">.</span><span class="mf">9.9</span><span class="p">]</span>
-</span></span><span class="line"><span class="cl"><span class="n">retract</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span>
-</span></span><span class="line"><span class="cl">    <span class="p">[</span><span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">v1</span><span class="p">.</span><span class="mf">9.9</span><span class="p">]</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="11">
-<li><code>Retract</code>指令是在<code>Go 1.16</code>中添加的。如果在主模块的<code>go.mod</code>文件中写入了撤回指令，则<code>Go 1.15</code>及更低版本将报告错误，并且将忽略依赖项的<code>go.mod</code>文件中的撤回指令。</li>
-</ol>
-<h2 id="自动更新">自动更新<a hidden class="anchor" aria-hidden="true" href="#自动更新">#</a></h2>
-<ol>
-<li>如果<code>go.mod</code>缺少信息或不能准确反映现实，大多数命令都会报告错误。go get和go mod tidy命令可用于解决大多数这些问题。</li>
-<li>此外，<code>-mod=mod</code>标志可以与大多数模块感知命令（<code>go build</code>、<code>go test</code>等）一起使用，以指示<code>go</code>命令自动修复<code>go.mod</code>和<code>go.sum</code>中的问题。</li>
-<li>例如，考虑这个<code>go.mod</code>文件：</li>
-</ol>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">M</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.16</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="p">(</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">A</span> <span class="n">v1</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">B</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">C</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">D</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span><span class="line"><span class="cl">    <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">E</span> <span class="n">dev</span>
-</span></span><span class="line"><span class="cl"><span class="p">)</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">exclude</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">D</span> <span class="n">v1</span><span class="p">.</span><span class="mf">2.3</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ol start="4">
-<li>使用<code>-mod=mod</code>触发的更新将非规范版本标识符重写为规范<code>semver</code>形式，因此<code>example.com/A</code>的<code>v1</code>变为<code>v1.0.0</code>，<code>example.com/E</code>的<code>dev</code>成为<code>dev</code>上最新提交的伪版本分支，可能是<code>v0.0.0-20180523231146-b3f5c0f6e5f1</code>。</li>
-<li>该更新修改了要求以遵守排除规则，因此对排除的<code>example.com/D v1.2.3</code>的require更新为使用<code>example.com/D</code>的下一个可用版本，可能是<code>v1.2.4</code>或<code>v1.3.0</code>。</li>
-<li>此更新删除了多余或误导性的要求。例如，如果<code>example.com/A v1.0.0</code>本身需要<code>example.com/B v1.2.0</code>和<code>example.com/C v1.0.0</code>，那么 go.mod对<code>example.com/B v1.0.0</code>的要求具有误导性（已取代通过<code>example.com/A</code>需要<code>v1.2.0</code>），并且它对<code>example.com/C v1.0.0</code>的要求是多余的（暗示<code>example.com/A</code>需要相同版本），因此两者都将被删除。如果主模块包含直接从<code>example.com/B</code>或<code>example.com/C</code>导入包的包，那么需求将被保留但更新到正在使用的实际版本。</li>
-<li>最后，更新以规范格式重新格式化<code>go.mod</code>，以便未来的机械更改将导致最小差异。 如果只需要更改格式，<code>go</code>命令将不会更新<code>go.mod</code>。</li>
-<li>因为模块图定义了<code>import</code>语句的含义，所以任何加载包的命令也使用<code>go.mod</code>，因此可以更新它，包括<code>go build</code>、<code>go get</code>、<code>go install</code>、<code>go list</code>、<code>go test</code>、<code>go mod tidy</code>。</li>
-<li>在<code>Go 1.15</code>及更低版本中，默认启用<code>-mod=mod</code>标志，因此会自动执行更新。从<code>Go 1.16</code>开始，<code>go</code>命令的行为就像设置了<code>-mod=readonly</code>一样，如果需要对<code>go.mod</code>进行任何更改，则<code>go</code>命令会报告错误并建议修复。</li>
-</ol>
+<p>下一篇用实际命令演示<a href="../module/">如何添加、排查和验证依赖</a>。</p>
 
 
   </div>
@@ -829,23 +580,23 @@
       <li><a href="https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/">包管理</a></li>
     </ul>
 <nav class="paginav">
-  <a class="prev" href="https://helium-chain.github.io/posts/golang/package/go-work/">
+  <a class="prev" href="https://helium-chain.github.io/posts/golang/package/env/">
     <span class="title">« 上一页</span>
     <br>
-    <span>go.work 文件</span>
+    <span>Go Modules 环境变量</span>
   </a>
-  <a class="next" href="https://helium-chain.github.io/posts/golang/package/use-work/">
+  <a class="next" href="https://helium-chain.github.io/posts/golang/package/module/">
     <span class="title">下一页 »</span>
     <br>
-    <span>工作区使用</span>
+    <span>go mod 命令详解</span>
   </a>
 </nav>
 
 
 <ul class="share-buttons">
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on x"
-            href="https://x.com/intent/tweet/?text=go.mod%20%e6%96%87%e4%bb%b6&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&amp;hashtags=golang%2c%e5%8c%85%e7%ae%a1%e7%90%86">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on x"
+            href="https://x.com/intent/tweet/?text=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&amp;hashtags=golang%2c%e5%8c%85%e7%ae%a1%e7%90%86">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
@@ -853,8 +604,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on linkedin"
-            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&amp;title=go.mod%20%e6%96%87%e4%bb%b6&amp;summary=go.mod%20%e6%96%87%e4%bb%b6&amp;source=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&amp;title=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3&amp;summary=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3&amp;source=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
@@ -862,8 +613,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on reddit"
-            href="https://reddit.com/submit?url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&title=go.mod%20%e6%96%87%e4%bb%b6">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f&title=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
@@ -871,7 +622,7 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on facebook"
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on facebook"
             href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
@@ -880,8 +631,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on whatsapp"
-            href="https://api.whatsapp.com/send?text=go.mod%20%e6%96%87%e4%bb%b6%20-%20https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on whatsapp"
+            href="https://api.whatsapp.com/send?text=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3%20-%20https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
@@ -889,8 +640,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on telegram"
-            href="https://telegram.me/share/url?text=go.mod%20%e6%96%87%e4%bb%b6&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on telegram"
+            href="https://telegram.me/share/url?text=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
             <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
@@ -898,8 +649,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件 on ycombinator"
-            href="https://news.ycombinator.com/submitlink?t=go.mod%20%e6%96%87%e4%bb%b6&u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 文件详解 on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=go.mod%20%e6%96%87%e4%bb%b6%e8%af%a6%e8%a7%a3&u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fgo-mod%2f">
             <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
                 xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
                 <path

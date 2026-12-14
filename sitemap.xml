@@ -3,7 +3,7 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://helium-chain.github.io/posts/golang/</loc>
-    <lastmod>2026-12-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/install/</loc>
     <lastmod>2026-12-13T00:00:00+00:00</lastmod>
@@ -20,11 +20,11 @@
     <loc>https://helium-chain.github.io/posts/golang/process/</loc>
     <lastmod>2020-08-20T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://helium-chain.github.io/posts/golang/package/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://helium-chain.github.io/posts/redis/</loc>
     <lastmod>2024-02-21T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://helium-chain.github.io/posts/golang/package/</loc>
-    <lastmod>2023-07-25T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/type/</loc>
     <lastmod>2026-12-13T00:00:00+00:00</lastmod>
@@ -138,31 +138,34 @@
     <lastmod>2020-08-20T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/package/bag/</loc>
-    <lastmod>2020-02-23T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://helium-chain.github.io/posts/golang/package/module/</loc>
-    <lastmod>2020-03-21T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://helium-chain.github.io/posts/golang/package/work/</loc>
-    <lastmod>2020-03-23T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/package/env/</loc>
-    <lastmod>2020-04-05T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://helium-chain.github.io/posts/golang/package/go-work/</loc>
-    <lastmod>2020-04-23T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/package/go-mod/</loc>
-    <lastmod>2020-05-08T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://helium-chain.github.io/posts/golang/package/use-work/</loc>
-    <lastmod>2023-07-25T00:00:00+00:00</lastmod>
+    <loc>https://helium-chain.github.io/posts/golang/package/module/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/package/use-mod/</loc>
-    <lastmod>2023-07-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/package/publish-mod/</loc>
-    <lastmod>2023-07-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://helium-chain.github.io/posts/golang/package/mod-vs-work/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://helium-chain.github.io/posts/golang/package/go-work/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://helium-chain.github.io/posts/golang/package/work/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://helium-chain.github.io/posts/golang/package/use-work/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/golang/type/typ/</loc>
     <lastmod>2020-02-22T00:00:00+00:00</lastmod>
@@ -549,16 +552,19 @@
     <lastmod>2021-04-18T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/posts/</loc>
-    <lastmod>2026-12-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/tags/golang/</loc>
-    <lastmod>2026-12-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/</loc>
-    <lastmod>2026-12-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/tags/</loc>
-    <lastmod>2026-12-13T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/tags/type%E5%85%B3%E9%94%AE%E5%AD%97/</loc>
     <lastmod>2026-12-13T00:00:00+00:00</lastmod>
@@ -661,9 +667,6 @@
   </url><url>
     <loc>https://helium-chain.github.io/tags/waitgroup/</loc>
     <lastmod>2023-07-13T22:00:10+08:00</lastmod>
-  </url><url>
-    <loc>https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/</loc>
-    <lastmod>2023-07-25T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://helium-chain.github.io/support/</loc>
     <lastmod>2023-02-14T00:40:08+08:00</lastmod>

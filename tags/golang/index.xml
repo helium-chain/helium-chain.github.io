@@ -12,7 +12,7 @@
     <generator>Hugo -- 0.128.2</generator>
     <language>zh</language>
     <copyright>2026 Helium · 技术笔记与实践</copyright>
-    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://helium-chain.github.io/tags/golang/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Install Golang</title>
@@ -141,67 +141,74 @@
       <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
     </item>
     <item>
-      <title>package</title>
+      <title>Go 包管理基础</title>
       <link>https://helium-chain.github.io/posts/golang/package/bag/</link>
       <pubDate>Sun, 23 Feb 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/bag/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+      <description>用两个包演示 Go 如何组织代码，区分 go get、go build、go run 和 go install 的用途。</description>
     </item>
     <item>
-      <title>go modules</title>
-      <link>https://helium-chain.github.io/posts/golang/package/module/</link>
-      <pubDate>Sat, 21 Mar 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/package/module/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
-    </item>
-    <item>
-      <title>go work</title>
-      <link>https://helium-chain.github.io/posts/golang/package/work/</link>
-      <pubDate>Mon, 23 Mar 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/package/work/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
-    </item>
-    <item>
-      <title>模块相关环境变量</title>
+      <title>Go Modules 环境变量</title>
       <link>https://helium-chain.github.io/posts/golang/package/env/</link>
       <pubDate>Sun, 05 Apr 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/env/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+      <description>介绍 WSL 下 Go 环境变量的生效范围、代理回退规则、校验和验证与私有仓库认证。</description>
+    </item>
+    <item>
+      <title>go.mod 文件详解</title>
+      <link>https://helium-chain.github.io/posts/golang/package/go-mod/</link>
+      <pubDate>Fri, 08 May 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/go-mod/</guid>
+      <description>对照 go.mod 和 go.sum 理解最小版本选择、工具链切换、依赖替换与版本撤回。</description>
+    </item>
+    <item>
+      <title>go mod 命令详解</title>
+      <link>https://helium-chain.github.io/posts/golang/package/module/</link>
+      <pubDate>Sat, 21 Mar 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/module/</guid>
+      <description>覆盖 go mod 的八个子命令，以及 go get、go list、单模块 CI 和工作区中的依赖检查。</description>
+    </item>
+    <item>
+      <title>Go Modules 实战</title>
+      <link>https://helium-chain.github.io/posts/golang/package/use-mod/</link>
+      <pubDate>Thu, 18 Jun 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/use-mod/</guid>
+      <description>使用 Go 1.18&#43; 在 Linux 或 WSL 中联调两个本地模块，理解 require、replace、占位版本和工作区的区别。</description>
+    </item>
+    <item>
+      <title>Go 模块版本管理与发布</title>
+      <link>https://helium-chain.github.io/posts/golang/package/publish-mod/</link>
+      <pubDate>Sun, 28 Jun 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/publish-mod/</guid>
+      <description>从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。</description>
+    </item>
+    <item>
+      <title>go.mod 和 go.work 的区别与使用场景</title>
+      <link>https://helium-chain.github.io/posts/golang/package/mod-vs-work/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/mod-vs-work/</guid>
+      <description>对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。</description>
     </item>
     <item>
       <title>go.work 文件</title>
       <link>https://helium-chain.github.io/posts/golang/package/go-work/</link>
       <pubDate>Thu, 23 Apr 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/go-work/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+      <description>Go 工作区的配置指令、模块解析、最小版本选择（MVS）与常见配置错误。</description>
     </item>
     <item>
-      <title>go.mod 文件</title>
-      <link>https://helium-chain.github.io/posts/golang/package/go-mod/</link>
-      <pubDate>Fri, 08 May 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/package/go-mod/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+      <title>go work</title>
+      <link>https://helium-chain.github.io/posts/golang/package/work/</link>
+      <pubDate>Mon, 23 Mar 2020 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/work/</guid>
+      <description>Go 1.18&#43; 工作区命令详解，涵盖 go work init、use、edit、sync、vendor 和 GOWORK。</description>
     </item>
     <item>
       <title>工作区使用</title>
       <link>https://helium-chain.github.io/posts/golang/package/use-work/</link>
       <pubDate>Sat, 30 May 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/use-work/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
-    </item>
-    <item>
-      <title>创建模块</title>
-      <link>https://helium-chain.github.io/posts/golang/package/use-mod/</link>
-      <pubDate>Thu, 18 Jun 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/package/use-mod/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
-    </item>
-    <item>
-      <title>开发和发布模块</title>
-      <link>https://helium-chain.github.io/posts/golang/package/publish-mod/</link>
-      <pubDate>Sun, 28 Jun 2020 00:00:00 +0000</pubDate>
-      <guid>https://helium-chain.github.io/posts/golang/package/publish-mod/</guid>
-      <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+      <description>用 Go 工作区联调本地模块，验证公共库变更，并在发布前检查服务能否独立构建。</description>
     </item>
     <item>
       <title>type</title>

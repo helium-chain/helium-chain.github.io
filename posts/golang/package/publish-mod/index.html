@@ -5,9 +5,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="index, follow">
-<title>开发和发布模块 | Helium</title>
+<title>Go 模块版本管理与发布 | Helium</title>
 <meta name="keywords" content="golang, 包管理">
-<meta name="description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本">
+<meta name="description" content="从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。">
 <meta name="author" content="helium">
 <link rel="canonical" href="https://helium-chain.github.io/posts/golang/package/publish-mod/">
 <script defer src="/js/visit-counts.js" data-preview="false"></script>
@@ -73,19 +73,19 @@
 
   
 
-<meta property="og:title" content="开发和发布模块" />
-<meta property="og:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本" />
+<meta property="og:title" content="Go 模块版本管理与发布" />
+<meta property="og:description" content="从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://helium-chain.github.io/posts/golang/package/publish-mod/" />
 <meta property="og:image" content="https://helium-chain.github.io/favicon-32x32.png" />
 <meta property="article:section" content="posts" />
 <meta property="article:published_time" content="2020-06-28T00:00:00+00:00" />
-<meta property="article:modified_time" content="2023-07-25T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
+<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://helium-chain.github.io/favicon-32x32.png" />
-<meta name="twitter:title" content="开发和发布模块"/>
-<meta name="twitter:description" content="💥本文章所有相关go代码参考自go 1.18&#43;版本"/>
+<meta name="twitter:title" content="Go 模块版本管理与发布"/>
+<meta name="twitter:description" content="从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。"/>
 
 
 <script type="application/ld+json">
@@ -114,7 +114,7 @@
     {
       "@type": "ListItem",
       "position":  4 ,
-      "name": "开发和发布模块",
+      "name": "Go 模块版本管理与发布",
       "item": "https://helium-chain.github.io/posts/golang/package/publish-mod/"
     }
   ]
@@ -124,17 +124,17 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "开发和发布模块",
-  "name": "开发和发布模块",
-  "description": "💥本文章所有相关go代码参考自go 1.18+版本",
+  "headline": "Go 模块版本管理与发布",
+  "name": "Go 模块版本管理与发布",
+  "description": "从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。",
   "keywords": [
     "golang", "包管理"
   ],
-  "articleBody": " 您可以将相关包收集到模块中，然后发布模块供其他开发人员使用。本主题概述了开发和发布模块。 为了支持开发、发布和使用模块，您可以使用： 您开发和发布模块的工作流程，随着时间的推移使用新版本对其进行修改。请参阅【开发和发布模块的工作流程】。 帮助模块用户理解并以稳定方式升级到新版本的设计实践。请参【阅设计和开发】。 用于发布模块和检索其代码的去中心化系统。您使您的模块可供其他开发人员从您自己的存储库中使用并使用版本号发布。请参阅 去中心化出版。 一个包搜索引擎和文档浏览器(pkg.go.dev)，开发人员可以在其中找到您的模块。请参阅包发现。 一种模块版本编号约定，用于向使用您的模块的开发人员传达对稳定性和向后兼容性的期望。请参阅 版本控制。 Go 工具使其他开发人员更容易管理依赖项，包括获取模块的源代码、升级等。请参阅管理依赖项。 也可以看看： 如果您只是对使用其他人开发的软件包感兴趣，那么这不是您的主题。相反，请参阅管理依赖项。 有关包含一些模块开发基础知识的教程，请参阅教程：创建 Go 模块。 开发和发布模块的工作流程 当您想为其他人发布您的模块时，您可以采用一些约定来简化这些模块的使用。 模块发布和版本控制工作流程中更详细地描述了以下高级步骤。 设计和编码模块将包含的包。 使用约定将代码提交到您的存储库，以确保其他人可以通过 Go 工具使用它。 发布模块以使其可被开发人员发现。 随着时间的推移，使用使用版本编号约定的版本来修改模块，以表明每个版本的稳定性和向后兼容性。 设计和开发 如果模块中的功能和包形成一个连贯的整体，您的模块将更容易被开发人员找到和使用。当你设计一个模块的公共 API 时，尽量保持它的功能集中和离散。 此外，在设计和开发模块时考虑到向后兼容性可以帮助其用户升级，同时最大限度地减少他们自己的代码的流失。您可以在代码中使用某些技术来避免发布破坏向后兼容性的版本。有关这些技术的更多信息，请参阅Go博客上的保持模块兼容。 在发布模块之前，您可以使用replace指令在本地文件系统上引用它。这使得在模块仍在开发时编写调用模块中的函数的客户端代码变得更加容易。有关详细信息，请参阅模块发布和版本控制工作流程中的“针对未发布的模块进行编码” 。 去中心化出版 在Go中，您通过在存储库中标记其代码来发布您的模块，以使其可供其他开发人员使用。 您不需要将模块推送到集中式服务，因为Go工具可以直接从您的存储库（使用模块的路径定位，这是一个省略了该方案的URL）或从代理服务器下载您的模块。 在他们的代码中导入你的包后，开发人员使用Go工具（包括go get命令）下载你的模块代码以进行编译。为了支持此模型，您遵循约定和最佳实践，使Go工具（代表其他开发人员）可以从存储库中检索模块的源代码。 例如，Go工具使用你指定的模块的模块路径，以及你用来标记模块以发布的模块版本号，为它的用户定位和下载模块。 有关源和发布约定以及最佳实践的更多信息，请参阅管理模块源。 有关发布模块的分步说明，请参阅发布模块。 包发现 在您发布了您的模块并且有人使用Go工具获取了它之后，它将在Go包发现站点pkg.go.dev上可见。在那里，开发人员可以搜索该站点以找到它并阅读其文档。 要开始使用该模块，开发人员从该模块导入包，然后运行go get命令下载其源代码以进行编译。 有关开发人员如何查找和使用模块的更多信息，请参阅管理依赖项。 版本控制 当您随着时间的推移修改和改进您的模块时，您会分配版本号（基于语义版本控制模型），旨在表明每个版本的稳定性和向后兼容性。这有助于使用您的模块的开发人员确定模块何时稳定以及升级是否可能包括行为的重大变化。您可以通过在存储库中标记模块的源代码来指示模块的版本号。 有关开发主要版本更新的更多信息，请参阅开发主要版本更新。 有关如何为Go模块使用语义版本控制模型的更多信息，请参阅模块版本编号。 模块发布和版本控制工作流程 当您开发供其他开发人员使用的模块时，您可以遵循有助于确保使用该模块的开发人员获得可靠、一致的体验的工作流程。 本主题描述了该工作流中的高级步骤。 有关模块开发的概述，请参阅开发和发布模块。 也可以看看 如果您只想在代码中使用外部包，请务必查看管理依赖项。 对于每个新版本，您都用其版本号表示对模块的更改。有关更多信息，请参阅模块版本编号。 常见的工作流程步骤 以下序列说明了示例新模块的发布和版本控制工作流程步骤。有关每个步骤的更多信息，请参阅本主题中的部分。\n开始一个模块并组织它的源代码，使开发人员更容易使用和维护。如果您是开发模块的新手，请查看教程：创建Go模块。在 Go 的去中心化模块发布系统中，如何组织代码很重要。有关更多信息，请参阅管理模块源。 设置为编写调用未发布模块中的函数的本地客户端代码。在发布模块之前，对于使用诸如go get。 在此阶段测试模块代码的一个好方法是在它位于调用代码的本地目录中时尝试它。有关本地开发的更多信息，请参阅针对未发布的模块进行编码。 当模块的代码准备好供其他开发人员试用时，开始发布v0预发布版本，例如alpha和beta。有关更多信息，请参阅发布预发布版本。 发布一个不保证稳定**的v0，但用户可以尝试。**有关更多信息，请参阅发布第一个（不稳定）版本。 在您的 v0 版本发布后，您可以（并且应该！）继续 发布它的新版本。这些新版本可能包括错误修复（补丁版本）、对模块公共 API 的添加（次要版本），甚至是重大更改。由于v0版本不保证稳定性或向后兼容性，因此您可以对其版本进行重大更改。有关更多信息，请参阅发布错误修复和发布非破坏性API更改。 当您准备好发布的稳定版本时，您可以将预发布版本发布为alphas和betas。有关更多信息，请参阅发布预发布版本。 发布 v1 作为第一个稳定版本。这是对模块稳定性做出承诺的第一个版本。有关更多信息，请参阅发布第一个稳定版本。 在 v1 版本中，继续修复错误，并在必要时对模块的公共 API 进行添加。有关更多信息，请参阅发布错误修复和发布非破坏性 API 更改。 如果无法避免，请在新的主要版本中发布重大更改。主要版本更新——例如从 v1.xx 到 v2.xx——对于模块的用户来说可能是一个非常具有破坏性的升级。这应该是最后的手段。有关更多信息，请参阅发布重大 API 更改。 ",
-  "wordCount" : "89",
+  "articleBody": "一次发布要验证什么 上一篇 的 hello 通过 replace example.com/greetings =\u003e ../greetings 使用本地库。其他人没有这个目录。发布完成的判断标准是，在另一个没有本地替换和工作区的新项目中，能够按版本下载、编译并运行这个库。\n以下示例在 Linux 或 WSL 的 Bash 中操作。假设你拥有一个空的 GitHub 公开仓库 greetings，准备把 demo/greetings/ 作为仓库根目录。demo/hello/ 是独立的调用方，不放进这个仓库。已有仓库可以跳过初始化步骤。\ndemo/ ├── greetings/ # 发布这个目录，go.mod 在仓库根目录 └── hello/ # 发布后改用远程版本 选择版本号 代码变化 示例版本 对使用者的含义 首次试用 v0.1.0 接口仍可能改变 发布候选版 v1.0.0-rc.1 请调用方在正式发布前试用 首个稳定版本 v1.0.0 开始承诺同一主版本内的兼容性 兼容的错误修复 v1.0.1 原调用方式继续可用 新增兼容功能 v1.1.0 例如增加一个导出函数 不兼容的 API 变更 v2.0.0 调用方需要主动迁移 例如把 Hello(name string) string 改成 Hello(name string) (string, error) 会使旧调用代码编译失败。上一章在首次发布前完成了这项修改。若已经发布了稳定版，优先考虑保留原函数并增加新函数，或规划新的主版本。详见 Go 模块版本编号。\n第一步，确认模块路径和独立构建 从 demo/ 开始，在同一个终端完成后续步骤。先把 yourname 替换为实际 GitHub 账号或组织名。示例假设库已经过评审，准备发布 v1.0.0。\n# 设置实际仓库所有者，后续命令复用这两个变量 owner=yourname mod=\"github.com/$owner/greetings\" # 进入库模块，后续 Git 操作都在这个目录完成 cd greetings # 把仅供本地演示的模块路径改成公开仓库路径 go mod edit -module=\"$mod\" # 确认最终模块路径、最低 Go 版本和替换规则 cat go.mod # 关闭工作区，整理库自己的依赖 GOWORK=off go mod tidy # 独立执行单元测试和静态检查 GOWORK=off go test ./... GOWORK=off go vet ./... 如果库内部有导入旧模块路径的子包，也要修改源码的 import。go mod edit -module 只会改模块声明。还应检查以下几项。\n确认 go.mod 里的 go 行与承诺支持的最低版本一致，并使用该版本实际运行测试。 检查本地 replace。GOWORK=off 不会禁用 go.mod 里的替换。下游消费者也不会继承库里的替换。 检查导出函数文档、README、许可证以及需要提交的文件。私有配置、凭据和编译产物应留在仓库之外。 第二步，提交代码并发布标签 下面第一组命令仅适合全新、独立的 greetings 仓库。如果库位于已有的多模块仓库中，直接看后面的子目录标签规则。\n# 仅首次初始化独立仓库时执行，默认分支使用 main git init -b main # 添加自己创建的空仓库，使用已配置好权限的 GitHub SSH 地址 git remote add origin \"git@github.com:$owner/greetings.git\" 已有仓库先确认远程地址和分支。以下命令使用 main，其他分支按实际情况调整。\n# 确认当前仓库、分支和待提交文件 git remote -v git status --short --branch # 暂存本例的模块声明、库实现和测试 git add go.mod greetings.go greetings_test.go # 如果生成了 go.sum，也纳入版本管理 if [ -f go.sum ]; then git add go.sum; fi # 若完成了上一篇的随机模板扩展，同时提交该文件 if [ -f format.go ]; then git add format.go; fi # 检查将要发布的源码和依赖变化 git diff --cached 确认无误后再执行下面的发布命令。先确保目标版本尚未发布，测试通过的提交就是要打标签的提交。\n# 提交本次发布的内容并推送主分支 git commit -m \"发布 greetings 首个稳定版本\" git push -u origin main # 查看远程仓库是否已经有这个标签，若有输出请先停止并核对版本 git ls-remote --tags origin refs/tags/v1.0.0 # 为当前提交创建带说明的版本标签 git tag -a v1.0.0 -m \"greetings v1.0.0\" # 单独推送本次发布的标签 git push origin refs/tags/v1.0.0 Go 可以通过版本库或模块代理获取已标记的版本。只推送分支不能发布名为 v1.0.0 的版本。GitHub Release 可用于补充变更说明，Go 获取版本并不要求创建 Release。参见 Go 官方模块发布流程。\n第三步，在新项目中验证 在库目录的同一终端中启动子 shell，使用独立的临时目录和模块缓存。这能发现本地副本、旧缓存或上级工作区掩盖的问题。以下命令要求刚才的远程标签已可访问。\n( # 任一步失败就停止验证，退出子 shell 后不会改变外层配置 set -e # 创建空项目，关闭工作区，并为本次验证使用单独的模块缓存 checkdir=$(mktemp -d) mkdir \"$checkdir/app\" cd \"$checkdir/app\" export GOWORK=off export GOMODCACHE=\"$checkdir/modcache\" # 初始化一个没有 replace 的新调用方 go mod init example.com/check # 写入最小调用程序，Bash 会把 $mod 展开成真实模块路径 cat \u003e main.go \u003c",
+  "wordCount" : "482",
   "inLanguage": "zh",
   "image": "https://helium-chain.github.io/favicon-32x32.png","datePublished": "2020-06-28T00:00:00Z",
-  "dateModified": "2023-07-25T00:00:00Z",
+  "dateModified": "2026-12-14T00:00:00Z",
   "author":[{
     "@type": "Person",
     "name": "helium"
@@ -237,10 +237,10 @@
   <header class="post-header">
     <div class="breadcrumbs"><a href="https://helium-chain.github.io/">主页</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/">Article</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/">Golang</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/package/">第4章 包管理</a></div>
     <h1 class="post-title entry-hint-parent">
-      开发和发布模块
+      Go 模块版本管理与发布
     </h1>
     <div class="post-description">
-      💥本文章所有相关go代码参考自go 1.18&#43;版本
+      从发布前独立测试到新项目验证，演示 Git 标签、模块路径、语义化版本和 retract 的使用。
     </div>
     <div class="post-meta">
 
@@ -253,19 +253,19 @@
 
 
 
-<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-06-28</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2023-07-25</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2020-06-28</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2026-12-14</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text" style="user-select: text;">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" style="user-select: text;"></path>
     <polyline points="14 2 14 8 20 8" style="user-select: text;"></polyline>
     <line x1="16" y1="13" x2="8" y2="13" style="user-select: text;"></line>
     <line x1="16" y1="17" x2="8" y2="17" style="user-select: text;"></line>
     <polyline points="10 9 9 9 8 9" style="user-select: text;"></polyline>
-</svg><span>89字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>482字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="12" r="9"></circle>
     <polyline points="12 7 12 12 15 15"></polyline>
-</svg><span>1分钟</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>3分钟</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="7" r="4"></circle>
@@ -294,23 +294,22 @@
 
             <div class="inner"><ul>
                     <li>
-                        <a href="#%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97%e7%9a%84%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b" aria-label="开发和发布模块的工作流程">开发和发布模块的工作流程</a></li>
+                        <a href="#%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97%e7%9a%84%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b" aria-label="一次发布要验证什么">一次发布要验证什么</a></li>
                     <li>
-                        <a href="#%e8%ae%be%e8%ae%a1%e5%92%8c%e5%bc%80%e5%8f%91" aria-label="设计和开发">设计和开发</a></li>
+                        <a href="#%e7%89%88%e6%9c%ac%e6%8e%a7%e5%88%b6" aria-label="选择版本号">选择版本号</a></li>
                     <li>
-                        <a href="#%e5%8e%bb%e4%b8%ad%e5%bf%83%e5%8c%96%e5%87%ba%e7%89%88" aria-label="去中心化出版">去中心化出版</a></li>
+                        <a href="#%e8%ae%be%e8%ae%a1%e5%92%8c%e5%bc%80%e5%8f%91" aria-label="第一步，确认模块路径和独立构建">第一步，确认模块路径和独立构建</a></li>
                     <li>
-                        <a href="#%e5%8c%85%e5%8f%91%e7%8e%b0" aria-label="包发现">包发现</a></li>
+                        <a href="#%e5%8e%bb%e4%b8%ad%e5%bf%83%e5%8c%96%e5%87%ba%e7%89%88" aria-label="第二步，提交代码并发布标签">第二步，提交代码并发布标签</a></li>
                     <li>
-                        <a href="#%e7%89%88%e6%9c%ac%e6%8e%a7%e5%88%b6" aria-label="版本控制">版本控制</a></li>
+                        <a href="#%e5%8c%85%e5%8f%91%e7%8e%b0" aria-label="第三步，在新项目中验证">第三步，在新项目中验证</a></li>
                     <li>
-                        <a href="#%e6%a8%a1%e5%9d%97%e5%8f%91%e5%b8%83%e5%92%8c%e7%89%88%e6%9c%ac%e6%8e%a7%e5%88%b6%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b" aria-label="模块发布和版本控制工作流程">模块发布和版本控制工作流程</a><ul>
-                            
+                        <a href="#%e7%ac%ac%e5%9b%9b%e6%ad%a5%e8%ae%a9%e5%8e%9f%e6%9d%a5%e7%9a%84-hello-%e6%94%b9%e7%94%a8%e5%8f%91%e5%b8%83%e7%89%88%e6%9c%ac" aria-label="第四步，让原来的 hello 改用发布版本">第四步，让原来的 hello 改用发布版本</a></li>
                     <li>
-                        <a href="#%e5%b8%b8%e8%a7%81%e7%9a%84%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b%e6%ad%a5%e9%aa%a4" aria-label="常见的工作流程步骤">常见的工作流程步骤</a>
+                        <a href="#%e4%b8%80%e4%b8%aa%e4%bb%93%e5%ba%93%e9%87%8c%e6%9c%89%e5%a4%9a%e4%b8%aa%e6%a8%a1%e5%9d%97%e6%a0%87%e7%ad%be%e6%80%8e%e4%b9%88%e5%86%99" aria-label="一个仓库里有多个模块，标签怎么写">一个仓库里有多个模块，标签怎么写</a></li>
+                    <li>
+                        <a href="#%e6%a8%a1%e5%9d%97%e5%8f%91%e5%b8%83%e5%92%8c%e7%89%88%e6%9c%ac%e6%8e%a7%e5%88%b6%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b" aria-label="发布 v2 或撤回错误版本">发布 v2 或撤回错误版本</a>
                     </li>
-                </ul>
-                </li>
                 </ul>
             </div>
         </details>
@@ -356,86 +355,226 @@
     }
 </script>
 
-  <div class="post-content"><ol>
-<li>您可以将相关包收集到模块中，然后发布模块供其他开发人员使用。本主题概述了开发和发布模块。</li>
-<li>为了支持开发、发布和使用模块，您可以使用：
-<ol>
-<li>您开发和发布模块的<strong>工作流程</strong>，随着时间的推移使用新版本对其进行修改。请参阅【开发和发布模块的工作流程】。</li>
-<li>帮助模块用户理解并以稳定方式升级到新版本的设计实践。请参【阅设计和开发】。</li>
-<li><strong>用于发布</strong>模块和检索其代码的去中心化系统。您使您的模块可供其他开发人员从您自己的存储库中使用并使用版本号发布。请参阅 去中心化出版。</li>
-<li>一个<strong>包搜索引擎</strong>和文档浏览器(<code>pkg.go.dev</code>)，开发人员可以在其中找到您的模块。请参阅包发现。</li>
-<li>一种模块<strong>版本编号约定</strong>，用于向使用您的模块的开发人员传达对稳定性和向后兼容性的期望。请参阅 版本控制。</li>
-<li><strong>Go 工具</strong>使其他开发人员更容易管理依赖项，包括获取模块的源代码、升级等。请参阅<a href="https://go.dev/doc/modules/managing-dependencies" target="_blank" rel="noopener">管理依赖项</a>。</li>
-</ol>
-</li>
-<li>也可以看看：
-<ol>
-<li>如果您只是对使用其他人开发的软件包感兴趣，那么这不是您的主题。相反，请参阅<a href="https://go.dev/doc/modules/managing-dependencies" target="_blank" rel="noopener">管理依赖项</a>。</li>
-<li>有关包含一些模块开发基础知识的教程，请参阅<a href="https://go.dev/doc/tutorial/create-module" target="_blank" rel="noopener">教程：创建 Go 模块</a>。</li>
-</ol>
-</li>
-</ol>
-<h2 id="开发和发布模块的工作流程">开发和发布模块的工作流程<a hidden class="anchor" aria-hidden="true" href="#开发和发布模块的工作流程">#</a></h2>
-<ol>
-<li>当您想为其他人发布您的模块时，您可以采用一些约定来简化这些模块的使用。</li>
-<li><a href="https://go.dev/doc/modules/release-workflow" target="_blank" rel="noopener">模块发布和版本控制工作流程</a>中更详细地描述了以下高级步骤。
-<ol>
-<li>设计和编码模块将包含的包。</li>
-<li>使用约定将代码提交到您的存储库，以确保其他人可以通过 Go 工具使用它。</li>
-<li>发布模块以使其可被开发人员发现。</li>
-<li>随着时间的推移，使用使用版本编号约定的版本来修改模块，以表明每个版本的稳定性和向后兼容性。</li>
-</ol>
-</li>
-</ol>
-<h2 id="设计和开发">设计和开发<a hidden class="anchor" aria-hidden="true" href="#设计和开发">#</a></h2>
-<ol>
-<li>如果模块中的功能和包形成一个连贯的整体，您的模块将更容易被开发人员找到和使用。当你设计一个模块的公共 API 时，尽量保持它的功能集中和离散。</li>
-<li>此外，在设计和开发模块时考虑到向后兼容性可以帮助其用户升级，同时最大限度地减少他们自己的代码的流失。您可以在代码中使用某些技术来避免发布破坏向后兼容性的版本。有关这些技术的更多信息，请参阅Go博客上的<a href="https://blog.golang.org/module-compatibility" target="_blank" rel="noopener">保持模块兼容</a>。</li>
-<li>在发布模块之前，您可以使用replace指令在本地文件系统上引用它。这使得在模块仍在开发时编写调用模块中的函数的客户端代码变得更加容易。有关详细信息，请参阅模块发布和版本控制工作流程中的“针对未发布的模块进行编码” 。</li>
-</ol>
-<h2 id="去中心化出版">去中心化出版<a hidden class="anchor" aria-hidden="true" href="#去中心化出版">#</a></h2>
-<ol>
-<li>在Go中，您通过在存储库中标记其代码来发布您的模块，以使其可供其他开发人员使用。 您不需要将模块推送到集中式服务，因为Go工具可以直接从您的存储库（使用模块的路径定位，这是一个省略了该方案的URL）或从代理服务器下载您的模块。</li>
-<li>在他们的代码中导入你的包后，开发人员使用Go工具（包括go get命令）下载你的模块代码以进行编译。为了支持此模型，您遵循约定和最佳实践，使Go工具（代表其他开发人员）可以从存储库中检索模块的源代码。 例如，Go工具使用你指定的模块的模块路径，以及你用来标记模块以发布的模块版本号，为它的用户定位和下载模块。</li>
-<li>有关源和发布约定以及最佳实践的更多信息，请参阅<a href="https://go.dev/doc/modules/managing-source" target="_blank" rel="noopener">管理模块源</a>。</li>
-<li>有关发布模块的分步说明，请参阅<a href="https://go.dev/doc/modules/publishing" target="_blank" rel="noopener">发布模块</a>。</li>
-</ol>
-<h2 id="包发现">包发现<a hidden class="anchor" aria-hidden="true" href="#包发现">#</a></h2>
-<ol>
-<li>在您发布了您的模块并且有人使用Go工具获取了它之后，它将在Go包发现站点<a href="https://pkg.go.dev/" target="_blank" rel="noopener">pkg.go.dev</a>上可见。在那里，开发人员可以搜索该站点以找到它并阅读其文档。</li>
-<li>要开始使用该模块，开发人员从该模块导入包，然后运行<code>go get</code>命令下载其源代码以进行编译。</li>
-<li>有关开发人员如何查找和使用模块的更多信息，请参阅<a href="https://go.dev/doc/modules/managing-dependencies" target="_blank" rel="noopener">管理依赖项</a>。</li>
-</ol>
-<h2 id="版本控制">版本控制<a hidden class="anchor" aria-hidden="true" href="#版本控制">#</a></h2>
-<ol>
-<li>当您随着时间的推移修改和改进您的模块时，您会分配版本号（基于语义版本控制模型），旨在表明每个版本的稳定性和向后兼容性。这有助于使用您的模块的开发人员确定模块何时稳定以及升级是否可能包括行为的重大变化。您可以通过在存储库中标记模块的源代码来指示模块的版本号。</li>
-<li>有关开发主要版本更新的更多信息，请参阅<a href="https://go.dev/doc/modules/major-version" target="_blank" rel="noopener">开发主要版本更新</a>。</li>
-<li>有关如何为Go模块使用语义版本控制模型的更多信息，请参阅<a href="https://go.dev/doc/modules/version-numbers" target="_blank" rel="noopener">模块版本编号</a>。</li>
-</ol>
-<h2 id="模块发布和版本控制工作流程">模块发布和版本控制工作流程<a hidden class="anchor" aria-hidden="true" href="#模块发布和版本控制工作流程">#</a></h2>
-<ol>
-<li>当您开发供其他开发人员使用的模块时，您可以遵循有助于确保使用该模块的开发人员获得可靠、一致的体验的工作流程。 本主题描述了该工作流中的高级步骤。</li>
-<li>有关模块开发的概述，请参阅开发和发布模块。</li>
-<li><strong>也可以看看</strong>
+  <div class="post-content"><h2 id="开发和发布模块的工作流程">一次发布要验证什么<a hidden class="anchor" aria-hidden="true" href="#开发和发布模块的工作流程">#</a></h2>
+<p><a href="/posts/golang/package/use-mod/">上一篇</a> 的 <code>hello</code> 通过 <code>replace example.com/greetings =&gt; ../greetings</code> 使用本地库。其他人没有这个目录。发布完成的判断标准是，<strong>在另一个没有本地替换和工作区的新项目中，能够按版本下载、编译并运行这个库</strong>。</p>
+<p>以下示例在 Linux 或 WSL 的 Bash 中操作。假设你拥有一个空的 GitHub 公开仓库 <code>greetings</code>，准备把 <code>demo/greetings/</code> 作为仓库根目录。<code>demo/hello/</code> 是独立的调用方，不放进这个仓库。已有仓库可以跳过初始化步骤。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">demo/
+</span></span><span class="line"><span class="cl">├── greetings/    # 发布这个目录，go.mod 在仓库根目录
+</span></span><span class="line"><span class="cl">└── hello/        # 发布后改用远程版本
+</span></span></code></pre></div><h2 id="版本控制">选择版本号<a hidden class="anchor" aria-hidden="true" href="#版本控制">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>代码变化</th>
+<th>示例版本</th>
+<th>对使用者的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次试用</td>
+<td><code>v0.1.0</code></td>
+<td>接口仍可能改变</td>
+</tr>
+<tr>
+<td>发布候选版</td>
+<td><code>v1.0.0-rc.1</code></td>
+<td>请调用方在正式发布前试用</td>
+</tr>
+<tr>
+<td>首个稳定版本</td>
+<td><code>v1.0.0</code></td>
+<td>开始承诺同一主版本内的兼容性</td>
+</tr>
+<tr>
+<td>兼容的错误修复</td>
+<td><code>v1.0.1</code></td>
+<td>原调用方式继续可用</td>
+</tr>
+<tr>
+<td>新增兼容功能</td>
+<td><code>v1.1.0</code></td>
+<td>例如增加一个导出函数</td>
+</tr>
+<tr>
+<td>不兼容的 API 变更</td>
+<td><code>v2.0.0</code></td>
+<td>调用方需要主动迁移</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如把 <code>Hello(name string) string</code> 改成 <code>Hello(name string) (string, error)</code> 会使旧调用代码编译失败。上一章在首次发布前完成了这项修改。若已经发布了稳定版，优先考虑保留原函数并增加新函数，或规划新的主版本。详见 <a href="https://go.dev/doc/modules/version-numbers" target="_blank" rel="noopener">Go 模块版本编号</a>。</p>
+<h2 id="设计和开发">第一步，确认模块路径和独立构建<a hidden class="anchor" aria-hidden="true" href="#设计和开发">#</a></h2>
+<p>从 <code>demo/</code> 开始，在同一个终端完成后续步骤。先把 <code>yourname</code> 替换为实际 GitHub 账号或组织名。示例假设库已经过评审，准备发布 <code>v1.0.0</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 设置实际仓库所有者，后续命令复用这两个变量</span>
+</span></span><span class="line"><span class="cl"><span class="nv">owner</span><span class="o">=</span>yourname
+</span></span><span class="line"><span class="cl"><span class="nv">mod</span><span class="o">=</span><span class="s2">&#34;github.com/</span><span class="nv">$owner</span><span class="s2">/greetings&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 进入库模块，后续 Git 操作都在这个目录完成</span>
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> greetings
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 把仅供本地演示的模块路径改成公开仓库路径</span>
+</span></span><span class="line"><span class="cl">go mod edit -module<span class="o">=</span><span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 确认最终模块路径、最低 Go 版本和替换规则</span>
+</span></span><span class="line"><span class="cl">cat go.mod
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 关闭工作区，整理库自己的依赖</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go mod tidy
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 独立执行单元测试和静态检查</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go <span class="nb">test</span> ./...
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go vet ./...
+</span></span></code></pre></div><p>如果库内部有导入旧模块路径的子包，也要修改源码的 <code>import</code>。<code>go mod edit -module</code> 只会改模块声明。还应检查以下几项。</p>
 <ul>
-<li>如果您只想在代码中使用外部包，请务必查看<a href="https://go.dev/doc/modules/managing-dependencies" target="_blank" rel="noopener">管理依赖项</a>。</li>
-<li>对于每个新版本，您都用其版本号表示对模块的更改。有关更多信息，请参阅<a href="https://go.dev/doc/modules/version-numbers" target="_blank" rel="noopener">模块版本编号</a>。</li>
+<li>确认 <code>go.mod</code> 里的 <code>go</code> 行与承诺支持的最低版本一致，并使用该版本实际运行测试。</li>
+<li><strong>检查本地 <code>replace</code></strong>。<code>GOWORK=off</code> 不会禁用 <code>go.mod</code> 里的替换。下游消费者也不会继承库里的替换。</li>
+<li>检查导出函数文档、README、许可证以及需要提交的文件。私有配置、凭据和编译产物应留在仓库之外。</li>
 </ul>
-</li>
-</ol>
-<h3 id="常见的工作流程步骤">常见的工作流程步骤<a hidden class="anchor" aria-hidden="true" href="#常见的工作流程步骤">#</a></h3>
-<p>以下序列说明了示例新模块的发布和版本控制工作流程步骤。有关每个步骤的更多信息，请参阅本主题中的部分。</p>
-<ol>
-<li><strong>开始一个模块</strong>并组织它的源代码，使开发人员更容易使用和维护。如果您是开发模块的新手，请查看<a href="https://go.dev/doc/tutorial/create-module" target="_blank" rel="noopener">教程：创建Go模块</a>。在 Go 的去中心化模块发布系统中，如何组织代码很重要。有关更多信息，请参阅<a href="https://go.dev/doc/modules/managing-source" target="_blank" rel="noopener">管理模块源</a>。</li>
-<li>设置为<strong>编写</strong>调用未发布模块中的函数的本地客户端代码。在发布模块之前，对于使用诸如<code>go get</code>。 在此阶段测试模块代码的一个好方法是在它位于调用代码的本地目录中时尝试它。有关本地开发的更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#unpublished" target="_blank" rel="noopener">针对未发布的模块进行编码</a>。</li>
-<li>当模块的代码准备好供其他开发人员试用时，<strong>开始发布v0预发布版本</strong>，例如alpha和beta。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#pre-release" target="_blank" rel="noopener">发布预发布版本</a>。</li>
-<li>发布一个不保证稳定**的v0，但用户可以尝试。**有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#first-unstable" target="_blank" rel="noopener">发布第一个（不稳定）版本</a>。</li>
-<li>在您的 v0 版本发布后，您可以（并且应该！）继续 <strong>发布它的新版本</strong>。这些新版本可能包括错误修复（补丁版本）、对模块公共 API 的添加（次要版本），甚至是重大更改。由于v0版本不保证稳定性或向后兼容性，因此您可以对其版本进行重大更改。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#bug-fixes" target="_blank" rel="noopener">发布错误修复</a>和<a href="https://go.dev/doc/modules/release-workflow#non-breaking" target="_blank" rel="noopener">发布非破坏性API更改</a>。</li>
-<li>当您准备好发布的稳定版本时，您可以<strong>将预发布版本发布为alphas和betas</strong>。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#pre-release" target="_blank" rel="noopener">发布预发布版本</a>。</li>
-<li>发布 v1 作为第<strong>一个稳定版本</strong>。这是对模块稳定性做出承诺的第一个版本。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#first-stable" target="_blank" rel="noopener">发布第一个稳定版本</a>。</li>
-<li>在 v1 版本中，<strong>继续修复错误</strong>，并在必要时对模块的公共 API 进行添加。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#bug-fixes" target="_blank" rel="noopener">发布错误修复</a>和<a href="https://go.dev/doc/modules/release-workflow#non-breaking" target="_blank" rel="noopener">发布非破坏性 API 更改</a>。</li>
-<li>如果无法避免，请在<strong>新的主要版本</strong>中发布重大更改。主要版本更新——例如从 v1.xx 到 v2.xx——对于模块的用户来说可能是一个非常具有破坏性的升级。这应该是最后的手段。有关更多信息，请参阅<a href="https://go.dev/doc/modules/release-workflow#breaking" target="_blank" rel="noopener">发布重大 API 更改</a>。</li>
-</ol>
+<h2 id="去中心化出版">第二步，提交代码并发布标签<a hidden class="anchor" aria-hidden="true" href="#去中心化出版">#</a></h2>
+<p>下面第一组命令仅适合全新、独立的 <code>greetings</code> 仓库。如果库位于已有的多模块仓库中，直接看后面的子目录标签规则。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 仅首次初始化独立仓库时执行，默认分支使用 main</span>
+</span></span><span class="line"><span class="cl">git init -b main
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 添加自己创建的空仓库，使用已配置好权限的 GitHub SSH 地址</span>
+</span></span><span class="line"><span class="cl">git remote add origin <span class="s2">&#34;git@github.com:</span><span class="nv">$owner</span><span class="s2">/greetings.git&#34;</span>
+</span></span></code></pre></div><p>已有仓库先确认远程地址和分支。以下命令使用 <code>main</code>，其他分支按实际情况调整。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 确认当前仓库、分支和待提交文件</span>
+</span></span><span class="line"><span class="cl">git remote -v
+</span></span><span class="line"><span class="cl">git status --short --branch
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 暂存本例的模块声明、库实现和测试</span>
+</span></span><span class="line"><span class="cl">git add go.mod greetings.go greetings_test.go
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 如果生成了 go.sum，也纳入版本管理</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="o">[</span> -f go.sum <span class="o">]</span><span class="p">;</span> <span class="k">then</span> git add go.sum<span class="p">;</span> <span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 若完成了上一篇的随机模板扩展，同时提交该文件</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="o">[</span> -f format.go <span class="o">]</span><span class="p">;</span> <span class="k">then</span> git add format.go<span class="p">;</span> <span class="k">fi</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 检查将要发布的源码和依赖变化</span>
+</span></span><span class="line"><span class="cl">git diff --cached
+</span></span></code></pre></div><p>确认无误后再执行下面的发布命令。先确保目标版本尚未发布，测试通过的提交就是要打标签的提交。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 提交本次发布的内容并推送主分支</span>
+</span></span><span class="line"><span class="cl">git commit -m <span class="s2">&#34;发布 greetings 首个稳定版本&#34;</span>
+</span></span><span class="line"><span class="cl">git push -u origin main
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看远程仓库是否已经有这个标签，若有输出请先停止并核对版本</span>
+</span></span><span class="line"><span class="cl">git ls-remote --tags origin refs/tags/v1.0.0
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 为当前提交创建带说明的版本标签</span>
+</span></span><span class="line"><span class="cl">git tag -a v1.0.0 -m <span class="s2">&#34;greetings v1.0.0&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 单独推送本次发布的标签</span>
+</span></span><span class="line"><span class="cl">git push origin refs/tags/v1.0.0
+</span></span></code></pre></div><p>Go 可以通过版本库或模块代理获取已标记的版本。只推送分支不能发布名为 <code>v1.0.0</code> 的版本。GitHub Release 可用于补充变更说明，Go 获取版本并不要求创建 Release。参见 <a href="https://go.dev/doc/modules/publishing" target="_blank" rel="noopener">Go 官方模块发布流程</a>。</p>
+<h2 id="包发现">第三步，在新项目中验证<a hidden class="anchor" aria-hidden="true" href="#包发现">#</a></h2>
+<p>在库目录的同一终端中启动子 shell，使用独立的临时目录和模块缓存。这能发现本地副本、旧缓存或上级工作区掩盖的问题。以下命令要求刚才的远程标签已可访问。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="o">(</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># 任一步失败就停止验证，退出子 shell 后不会改变外层配置</span>
+</span></span><span class="line"><span class="cl">    <span class="nb">set</span> -e
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 创建空项目，关闭工作区，并为本次验证使用单独的模块缓存</span>
+</span></span><span class="line"><span class="cl">    <span class="nv">checkdir</span><span class="o">=</span><span class="k">$(</span>mktemp -d<span class="k">)</span>
+</span></span><span class="line"><span class="cl">    mkdir <span class="s2">&#34;</span><span class="nv">$checkdir</span><span class="s2">/app&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nb">cd</span> <span class="s2">&#34;</span><span class="nv">$checkdir</span><span class="s2">/app&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="nb">export</span> <span class="nv">GOWORK</span><span class="o">=</span>off
+</span></span><span class="line"><span class="cl">    <span class="nb">export</span> <span class="nv">GOMODCACHE</span><span class="o">=</span><span class="s2">&#34;</span><span class="nv">$checkdir</span><span class="s2">/modcache&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 初始化一个没有 replace 的新调用方</span>
+</span></span><span class="line"><span class="cl">    go mod init example.com/check
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 写入最小调用程序，Bash 会把 $mod 展开成真实模块路径</span>
+</span></span><span class="line"><span class="cl">    cat &gt; main.go <span class="s">&lt;&lt;EOF
+</span></span></span><span class="line"><span class="cl"><span class="s">package main
+</span></span></span><span class="line"><span class="cl"><span class="s">
+</span></span></span><span class="line"><span class="cl"><span class="s">import (
+</span></span></span><span class="line"><span class="cl"><span class="s">    &#34;fmt&#34;
+</span></span></span><span class="line"><span class="cl"><span class="s">    &#34;log&#34;
+</span></span></span><span class="line"><span class="cl"><span class="s">
+</span></span></span><span class="line"><span class="cl"><span class="s">    &#34;$mod&#34;
+</span></span></span><span class="line"><span class="cl"><span class="s">)
+</span></span></span><span class="line"><span class="cl"><span class="s">
+</span></span></span><span class="line"><span class="cl"><span class="s">func main() {
+</span></span></span><span class="line"><span class="cl"><span class="s">    message, err := greetings.Hello(&#34;Go&#34;)
+</span></span></span><span class="line"><span class="cl"><span class="s">    if err != nil {
+</span></span></span><span class="line"><span class="cl"><span class="s">        log.Fatal(err)
+</span></span></span><span class="line"><span class="cl"><span class="s">    }
+</span></span></span><span class="line"><span class="cl"><span class="s">    fmt.Println(message)
+</span></span></span><span class="line"><span class="cl"><span class="s">}
+</span></span></span><span class="line"><span class="cl"><span class="s">EOF</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 下载指定版本，查看实际选择的版本和来源</span>
+</span></span><span class="line"><span class="cl">    go get <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">@v1.0.0&#34;</span>
+</span></span><span class="line"><span class="cl">    go list -m <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 运行调用程序，预期输出“你好，Go！”</span>
+</span></span><span class="line"><span class="cl">    go run .
+</span></span><span class="line"><span class="cl"><span class="o">)</span>
+</span></span></code></pre></div><p>预期看到 <code>github.com/你的账号/greetings v1.0.0</code>，没有 <code>=&gt; ../greetings</code>。若刚发布时代理还找不到标签，先用 <code>git ls-remote --tags origin</code> 确认标签已推送，再检查模块路径和代理配置。公开模块也可以在 <a href="https://pkg.go.dev/" target="_blank" rel="noopener">pkg.go.dev</a> 查询文档，索引更新可能需要时间。</p>
+<h2 id="第四步让原来的-hello-改用发布版本">第四步，让原来的 hello 改用发布版本<a hidden class="anchor" aria-hidden="true" href="#第四步让原来的-hello-改用发布版本">#</a></h2>
+<p>回到原来的调用方，删除练习里的替换和占位依赖，更新导入路径。以下示例针对上一篇的 <code>hello/main.go</code>，使用 Linux 的 GNU sed。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 上一组命令结束后外层仍在 greetings，切换到相邻的 hello</span>
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> ../hello
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 删除旧路径对应的本地替换和占位版本</span>
+</span></span><span class="line"><span class="cl">go mod edit -dropreplace<span class="o">=</span>example.com/greetings -droprequire<span class="o">=</span>example.com/greetings
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 把源码中的旧导入路径替换为新的 GitHub 路径</span>
+</span></span><span class="line"><span class="cl">sed -i <span class="s2">&#34;s|example[.]com/greetings|</span><span class="nv">$mod</span><span class="s2">|g&#34;</span> main.go
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 指定发布版本，整理依赖并检查最终结果</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go get <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">@v1.0.0&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go mod tidy
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go list -m <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 运行调用方，确认没有依赖旁边的本地副本</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go run . Go WSL
+</span></span></code></pre></div><p>提交调用方的 <code>main.go</code>、<code>go.mod</code> 和生成的 <code>go.sum</code>。需要继续修改两个项目时，可以在 <code>demo/</code> 用 <a href="/posts/golang/package/go-work/">Go 工作区</a> 联调，保留 <code>hello/go.mod</code> 对正式版本的要求。</p>
+<h2 id="一个仓库里有多个模块标签怎么写">一个仓库里有多个模块，标签怎么写<a hidden class="anchor" aria-hidden="true" href="#一个仓库里有多个模块标签怎么写">#</a></h2>
+<p>下面换一个例子。假设仓库是 <code>github.com/yourname/services</code>，每一行代表一种独立的模块布局。<strong>标签前缀取决于模块根目录相对于仓库根目录的位置</strong>。普通包目录没有自己的 <code>go.mod</code>，随所属模块一起发布。</p>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>go.mod 位置</th>
+<th>模块路径</th>
+<th>Git 标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go.mod</code></td>
+<td><code>github.com/yourname/services</code></td>
+<td><code>v1.0.0</code></td>
+</tr>
+<tr>
+<td><code>common/go.mod</code></td>
+<td><code>github.com/yourname/services/common</code></td>
+<td><code>common/v1.0.0</code></td>
+</tr>
+<tr>
+<td><code>libs/logger/go.mod</code></td>
+<td><code>github.com/yourname/services/libs/logger</code></td>
+<td><code>libs/logger/v1.0.0</code></td>
+</tr>
+<tr>
+<td><code>common/v2/go.mod</code></td>
+<td><code>github.com/yourname/services/common/v2</code></td>
+<td><code>common/v2.0.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行的 <code>v2</code> 是主版本后缀，不再作为额外的标签目录。调用方使用 <code>go get github.com/yourname/services/common/v2@v2.0.0</code>，版本号前无需再写 <code>common/</code>。详见 <a href="https://go.dev/ref/mod#vcs-version" target="_blank" rel="noopener">模块目录与 Git 标签规则</a>。</p>
+<h2 id="模块发布和版本控制工作流程">发布 v2 或撤回错误版本<a hidden class="anchor" aria-hidden="true" href="#模块发布和版本控制工作流程">#</a></h2>
+<p>发布根模块的 <code>v2.0.0</code> 时，先将模块路径改为 <code>github.com/yourname/greetings/v2</code>，更新内部导入路径并测试，再创建 <code>v2.0.0</code> 标签。调用方选择迁移时同步修改 <code>import</code> 和版本要求。继续使用原路径的调用方仍然可以使用 v1。参见 <a href="https://go.dev/doc/modules/major-version" target="_blank" rel="noopener">发布不兼容的主版本</a>。</p>
+<p>如果 <code>v1.0.0</code> 存在严重缺陷，<strong>保留原标签</strong>。修复后在库的 <code>go.mod</code> 中加入以下声明，随新的 <code>v1.0.1</code> 一起发布。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">retract</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span> <span class="o">//</span> <span class="err">空名称处理有误，请升级至</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.1</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 在调用方目录查询包含已撤回版本的完整列表</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go list -m -versions -retracted <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">&#34;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 确认修复版本可用后，显式升级并回归测试</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go get <span class="s2">&#34;</span><span class="nv">$mod</span><span class="s2">@v1.0.1&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go <span class="nb">test</span> ./...
+</span></span></code></pre></div><p>撤回会影响后续的版本选择，已经固定旧版本的项目仍需自行升级。把旧标签重新指向另一份代码可能造成校验和不一致。更多说明见 <a href="/posts/golang/package/go-mod/">go.mod 中的 retract</a>。</p>
 
 
   </div>
@@ -449,20 +588,20 @@
   <a class="prev" href="https://helium-chain.github.io/posts/golang/package/use-mod/">
     <span class="title">« 上一页</span>
     <br>
-    <span>创建模块</span>
+    <span>Go Modules 实战</span>
   </a>
-  <a class="next" href="https://helium-chain.github.io/posts/golang/type/typ/">
+  <a class="next" href="https://helium-chain.github.io/posts/golang/package/mod-vs-work/">
     <span class="title">下一页 »</span>
     <br>
-    <span>type</span>
+    <span>go.mod 和 go.work 的区别与使用场景</span>
   </a>
 </nav>
 
 
 <ul class="share-buttons">
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on x"
-            href="https://x.com/intent/tweet/?text=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&amp;hashtags=golang%2c%e5%8c%85%e7%ae%a1%e7%90%86">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on x"
+            href="https://x.com/intent/tweet/?text=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&amp;hashtags=golang%2c%e5%8c%85%e7%ae%a1%e7%90%86">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
@@ -470,8 +609,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on linkedin"
-            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&amp;title=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97&amp;summary=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97&amp;source=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&amp;title=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83&amp;summary=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83&amp;source=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
@@ -479,8 +618,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on reddit"
-            href="https://reddit.com/submit?url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&title=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f&title=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
@@ -488,7 +627,7 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on facebook"
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on facebook"
             href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
@@ -497,8 +636,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on whatsapp"
-            href="https://api.whatsapp.com/send?text=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97%20-%20https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on whatsapp"
+            href="https://api.whatsapp.com/send?text=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83%20-%20https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
@@ -506,8 +645,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on telegram"
-            href="https://telegram.me/share/url?text=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on telegram"
+            href="https://telegram.me/share/url?text=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
             <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
@@ -515,8 +654,8 @@
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share 开发和发布模块 on ycombinator"
-            href="https://news.ycombinator.com/submitlink?t=%e5%bc%80%e5%8f%91%e5%92%8c%e5%8f%91%e5%b8%83%e6%a8%a1%e5%9d%97&u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Go 模块版本管理与发布 on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=Go%20%e6%a8%a1%e5%9d%97%e7%89%88%e6%9c%ac%e7%ae%a1%e7%90%86%e4%b8%8e%e5%8f%91%e5%b8%83&u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fpublish-mod%2f">
             <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
                 xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
                 <path

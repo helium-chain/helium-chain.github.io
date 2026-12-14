@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>go.mod 和 go.work 的区别与使用场景 | Helium</title>
+<meta name="keywords" content="golang, 包管理">
+<meta name="description" content="对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。">
+<meta name="author" content="helium">
+<link rel="canonical" href="https://helium-chain.github.io/posts/golang/package/mod-vs-work/">
+<script defer src="/js/visit-counts.js" data-preview="false"></script>
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://helium-chain.github.io/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://helium-chain.github.io/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://helium-chain.github.io/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://helium-chain.github.io/apple-touch-icon.png">
+<link rel="mask-icon" href="https://helium-chain.github.io/apple-touch-icon.png">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://helium-chain.github.io/posts/golang/package/mod-vs-work/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript>
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jetbrains-mono@1.0.6/css/jetbrains-mono-nl.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css" />
+    <link rel="stylesheet" href="https://cdn.staticfile.org/lxgw-wenkai-screen-webfont/1.6.0/style.css" />
+    <style>
+        body {
+            font-family: "LXGW WenKai Lite", sans-serif;
+            font-family: "LXGW WenKai Screen", sans-serif;
+        }
+    </style>
+</head>
+</html>
+
+  
+
+<meta property="og:title" content="go.mod 和 go.work 的区别与使用场景" />
+<meta property="og:description" content="对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://helium-chain.github.io/posts/golang/package/mod-vs-work/" />
+<meta property="og:image" content="https://helium-chain.github.io/favicon-32x32.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-12-14T00:00:00+00:00" />
+<meta property="article:modified_time" content="2026-12-14T00:00:00+00:00" /><meta property="og:site_name" content="Helium" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://helium-chain.github.io/favicon-32x32.png" />
+<meta name="twitter:title" content="go.mod 和 go.work 的区别与使用场景"/>
+<meta name="twitter:description" content="对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Article",
+      "item": "https://helium-chain.github.io/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Golang",
+      "item": "https://helium-chain.github.io/posts/golang/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  3 ,
+      "name": "第4章 包管理",
+      "item": "https://helium-chain.github.io/posts/golang/package/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  4 ,
+      "name": "go.mod 和 go.work 的区别与使用场景",
+      "item": "https://helium-chain.github.io/posts/golang/package/mod-vs-work/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "go.mod 和 go.work 的区别与使用场景",
+  "name": "go.mod 和 go.work 的区别与使用场景",
+  "description": "对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。",
+  "keywords": [
+    "golang", "包管理"
+  ],
+  "articleBody": "什么时候需要 go.work go.mod 记录一个模块独立构建时的依赖要求，go.work 让多个本地模块一起参与构建。 工作区里的每个模块仍然保留自己的 go.mod。\n假设用户服务和订单服务都使用了公共日志库 common。你在本地给日志加了请求 ID，想同时看看两个服务的输出。\n如果三个目录共用根目录的一份 go.mod，它们都属于同一个模块，修改公共包后重新运行服务即可。 如果三个目录各有一份 go.mod，只把它们放在一起，两个服务仍可能使用已发布的日志库。Go 1.18 起，可以通过 go.work 让它们直接使用本地源码。 判断是否需要工作区，先看要一起修改几个模块。一个仓库可以包含多个模块，一个工作区也可以跨越多个仓库。\n一张表看懂两者的区别 对比项 go.mod go.work 引入版本 Go 1.11 Go 1.18 文件位置 模块根目录 通常放在多个模块的共同上级目录 核心声明 module 声明模块路径，require 声明依赖版本要求 use 指定参与联调的本地模块目录 初始化命令 go mod init 模块路径 go work init 模块目录... 依赖替换 replace 在该模块作为主模块时生效 replace 在工作区内生效，优先于成员模块的对应替换 校验文件 go.sum 记录模块依赖的校验和 go.work.sum 补充各成员 go.sum 中缺少的校验和 Git 管理 通常与生成的 go.sum 一起提交 个人联调通常只留在本地，团队统一工作区可按约定提交 require 和 use 的区别尤其重要。前者告诉使用者这个模块依赖哪个版本，后者告诉本地 Go 命令哪些目录要作为主模块。给工作区添加一个目录，不会自动给两个服务的 go.mod 补上可发布的依赖版本。\n同一个服务会用哪份代码 先看服务自己的 go.mod 假设三个模块已经存在，公共库的模块路径为 example.com/common。以下路径和版本用于说明配置，实际操作时换成自己项目的模块路径和可用版本。\nservices/ ├── common/ │ ├── go.mod │ └── logger/ │ └── logger.go ├── user-service/ │ ├── go.mod │ └── main.go └── order-service/ ├── go.mod └── main.go 以 user-service/go.mod 为例，订单服务也声明了相同的公共库依赖。\nmodule example.com/user-service go 1.22.0 require example.com/common v1.0.0 两个服务都导入 example.com/common/logger。假设没有其他依赖要求更高版本，也没有配置 replace，独立构建时就会使用 v1.0.0。修改旁边的 common/logger/logger.go 不会改变这个版本的内容。\n把三个模块加入工作区 在 services/ 目录下执行以下命令。示例使用 Go 1.22 或更高版本。\n# 首次创建工作区，将公共库和两个服务都加入其中 go work init ./common ./user-service ./order-service # 查看新生成的工作区配置 cat go.work 如果已经有 go.work，改用 go work use ./common ./user-service ./order-service 添加目录。生成的文件类似下面这样，go 行随工具链版本变化。\ngo 1.22.0 use ( ./common ./order-service ./user-service ) 现在 common 是工作区的主模块，两个服务都会直接读取它的本地源码。修改日志格式后重新构建即可验证，无需先发布新版本，也无需逐个修改服务的 go.mod。\n工作区还会合并各主模块对外部依赖的版本要求。例如两个服务对同一个第三方模块分别要求至少 v1.2.0 和 v1.5.0，没有其他更高要求或特殊规则时，联调会选用 v1.5.0。具体算法见 go.mod 文件详解。\n用命令确认依赖来源 从 services/ 进入用户服务目录，分别在工作区内外查询同一个包。\n# 进入用户服务，保证关闭工作区后仍能找到自己的 go.mod cd user-service # 确认当前生效的 go.work 路径 go env GOWORK # 查看联调时读取的日志包目录 go list -f '{{.Dir}}' example.com/common/logger # 仅对本次查询关闭工作区，再看日志包来自哪里 GOWORK=off go list -f '{{.Dir}}' example.com/common/logger 在没有使用 vendor 的情况下，假设项目位于 /home/dev/services，两次查询可能得到以下结果。\n/home/dev/services/common/logger /home/dev/go/pkg/mod/example.com/common@v1.0.0/logger 第一行指向正在修改的本地源码，第二行指向模块缓存中的发布版本。若关闭工作区后仍指向本地目录，检查服务自己的 go.mod 是否保留了本地 replace。\n为什么联调通过，单独构建却失败 假设你给本地日志库增加了 logger.WithRequestID，用户服务也调用了它。工作区里的测试可以通过，但已发布的 v1.0.0 还没有这个函数。CI 独立构建时就可能报错。\nundefined: logger.WithRequestID 可以在刚才的 user-service/ 目录中提前检查。\n# 使用工作区中的本地公共库测试 go test ./... # 忽略工作区，检查服务能否依靠自己的模块配置通过测试 GOWORK=off go test ./... # 独立编译服务及其子包 GOWORK=off go build ./... 如果只有工作区内能通过，先确认公共库的新功能是否已经发布。假设兼容的新版本为 v1.1.0，在使用了新功能的服务目录中执行以下操作。\n# 将服务依赖更新到包含新函数的发布版本 GOWORK=off go get example.com/common@v1.1.0 # 整理依赖并重新独立测试 GOWORK=off go mod tidy GOWORK=off go test ./... 检查并提交服务的 go.mod 和有变化的 go.sum。如果订单服务也用到了新函数，同样需要更新它的依赖。关闭工作区只会忽略 go.work，不会自动发布本地代码，也不会切换到指定的旧版 Go 工具链。\n实际开发中怎么选 场景 建议 一个项目有多个包，共用一份 go.mod 直接使用模块模式 一个服务临时调试某个依赖的本地副本 可以用 replace，提交前检查本地路径 多个独立模块需要一起修改 用 go.work 的 use 统一管理 库准备发布，或服务需要独立部署 在对应模块中用 GOWORK=off 验证 团队需要同时保证独立可用和联调兼容 CI 分别执行独立测试和工作区联调测试 想从空目录开始练习，可以先做 Go Modules 实战，再阅读 go.work 文件、go work 命令详解 和工作区使用。工作区的查找规则和依赖解析细节见 Go 官方模块参考。\n",
+  "wordCount" : "294",
+  "inLanguage": "zh",
+  "image": "https://helium-chain.github.io/favicon-32x32.png","datePublished": "2026-12-14T00:00:00Z",
+  "dateModified": "2026-12-14T00:00:00Z",
+  "author":[{
+    "@type": "Person",
+    "name": "helium"
+  }],
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://helium-chain.github.io/posts/golang/package/mod-vs-work/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Helium",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://helium-chain.github.io/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://helium-chain.github.io/" accesskey="h" title="Blog (Alt + H)">
+                <img src="https://helium-chain.github.io/helium.png" alt="" aria-label="logo"
+                    height="35">Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://helium-chain.github.io/" title="主页">
+                    <span>Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://helium-chain.github.io/posts" title="文章">
+                    <span>Article</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://helium-chain.github.io/archives" title="时间轴">
+                    <span>Archive</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://helium-chain.github.io/tags/" title="标签">
+                    <span>Tag</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://helium-chain.github.io/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>Search</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://helium-chain.github.io/support/" title="支持与反馈">
+                    <span>Support</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+
+<article class="post" autonumbering>
+  <header class="post-header">
+    <div class="breadcrumbs"><a href="https://helium-chain.github.io/">主页</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/">Article</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/">Golang</a>&nbsp;»&nbsp;<a href="https://helium-chain.github.io/posts/golang/package/">第4章 包管理</a></div>
+    <h1 class="post-title entry-hint-parent">
+      go.mod 和 go.work 的区别与使用场景
+    </h1>
+    <div class="post-description">
+      对比 Go 模块与工作区的职责、版本选择和校验文件，演示用 GOWORK=off 检查独立构建。
+    </div>
+    <div class="post-meta">
+
+
+
+
+
+
+
+
+
+
+<span class="x-post-meta-item"><svg t="1720837714681" class="icon" viewBox="0 0 1084 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7520" width="200" height="200"><path d="M123.47509 1023.984942a123.565437 123.565437 0 0 1-123.505206-123.32451V243.863302A123.565437 123.565437 0 0 1 123.47509 120.568908h171.630374V26.06529a26.050232 26.050232 0 0 1 52.070349 0v94.503618h377.592848V26.06529a26.050232 26.050232 0 0 1 52.100464 0v94.503618h183.797189A123.565437 123.565437 0 0 1 1084.171519 243.863302v656.79713A123.565437 123.565437 0 0 1 960.666314 1023.984942H123.47509z m-71.404741-123.32451A71.434857 71.434857 0 0 0 123.47509 971.974825h837.191224a71.434857 71.434857 0 0 0 71.404741-71.314393V442.326922l-946.361273-3.824716a25.598494 25.598494 0 0 1-5.84248-0.692665l-27.796953-6.444798v469.295689zM123.47509 172.579025a71.434857 71.434857 0 0 0-71.404741 71.284277v149.736133l27.796953-6.444797a26.080348 26.080348 0 0 1 5.902712-0.662549l946.301041 3.824716V243.863302a71.404741 71.404741 0 0 0-71.404741-71.284277h-180.183284l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.261043 26.261043 0 0 1-23.520499-14.786895l-6.173754-12.859479H350.819834l-6.173754 12.859479a26.200812 26.200812 0 0 1-23.490383 14.786895 26.230928 26.230928 0 0 1-23.520499-14.786895l-6.173755-12.859479H123.47509z m156.150814 578.827128a26.050232 26.050232 0 0 1-26.050232-25.990001c0-14.335157 11.68496-26.020116 26.050232-26.020116h521.697312c14.365273 0 26.050232 11.68496 26.050233 26.020116a26.050232 26.050232 0 0 1-26.050233 25.990001H279.625904z" fill="#3D3F42" p-id="7521"></path></svg><span>2026-12-14</span></span>&nbsp;<span class="x-post-meta-item"><svg t="1720839329181" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14106" width="200" height="200"><path d="M699.270662 190.485379c-0.411369 0-0.821715 0.011256-1.227967 0.032746H507.034407a23.041786 23.041786 0 0 0-1.221828-0.031723c-12.779048 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.360975 23.141046 23.140023 23.141046v0.032746h193.458083v-0.032746c12.780071 0 23.141046-10.359952 23.141047-23.141046 0-12.780071-10.360975-23.140023-23.141047-23.140023zM979.215516 724.005508c0-142.090159-115.186416-257.277598-257.277598-257.277598-72.245418 0-137.532353 29.777187-184.262654 77.725223l45.868677 31.474852c36.227086-33.873482 84.882226-54.617945 138.393977-54.617945 111.945605 0 202.696492 90.750887 202.696492 202.695468h-43.01263l70.331835 104.289228 70.331835-104.289228H979.215516z" fill="" p-id="14107"></path><path d="M748.885664 588.843132c0-14.881942-12.06785-26.945699-26.947746-26.945698-14.883989 0-26.947745 12.063757-26.947745 26.945698v135.164423c0 14.879895 12.063757 26.945699 26.947745 26.945699h107.786889c14.881942 0 26.945699-12.063757 26.945698-26.945699s-12.063757-26.945699-26.945698-26.945699h-80.839143V588.843132zM721.937918 926.702c-111.947651 0-202.696492-90.74884-202.696492-202.696492 0-0.144286 0.004093-0.285502 0.004094-0.429788h43.004443l-70.330812-104.289228-70.331835 104.289228h43.075051c0 0.144286-0.00307 0.285502-0.00307 0.429788 0 142.091182 115.187439 257.279644 257.278621 257.279645 72.241324 0 137.530306-29.77821 184.260607-77.727269l-45.86663-31.474852c-36.227086 33.873482-84.884272 54.618968-138.393977 54.618968zM694.633039 423.38066c-1.354857-11.487635-11.120268-20.400632-22.972201-20.400632H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.138999 0 12.781094 10.359952 23.141046 23.140023 23.141047H596.949252c30.209022-13.81668 63.104223-22.76754 97.683787-25.879414zM438.548616 623.143333H206.362486c-12.780071 0-23.140023 10.358929-23.140023 23.140023 0 12.780071 10.359952 23.140023 23.140023 23.140023h219.956598a298.463626 298.463626 0 0 1 12.229532-46.280046zM506.934123 513.062192H206.362486c-12.780071 0-23.140023 10.359952-23.140023 23.139 0 12.781094 10.359952 23.140023 23.140023 23.140023H469.936487a302.241672 302.241672 0 0 1 36.997636-46.279023z" fill="" p-id="14108"></path><path d="M442.765661 835.277778a298.531164 298.531164 0 0 1-14.365173-46.150087H146.542052v-0.065491c-33.036417 0-59.81941-26.78197-59.81941-59.819411V329.36031h704.907545v100.905154a298.561863 298.561863 0 0 1 46.150086 14.996552V194.619536h-0.162706c0-53.422723-43.307342-96.728018-96.730065-96.728018h-68.89409V84.418668c0-33.037441-26.782993-59.81941-59.81941-59.81941v-0.361227h-18.87079v0.032745c-33.038464 0-59.820434 26.78197-59.820433 59.819411 0 0.109494 0.008186 0.218988 0.008186 0.328481h-0.339738v13.47285H345.203648V84.418668c0-33.037441-26.782993-59.81941-59.819411-59.81941v-0.361227h-18.872836v0.032745c-33.036417 0-59.81941 26.78197-59.81941 59.819411 0 0.109494 0.007163 0.218988 0.008186 0.328481h-0.339737v13.47285h-69.189826c-53.4217 0-96.729042 43.306318-96.729041 96.728018 0 1.701758 0.045025 3.39226 0.132006 5.071505v533.785166a98.051153 98.051153 0 0 0-0.132006 5.071506c0 53.4217 43.307342 96.728018 96.729041 96.728018v0.001023h305.595047zM86.723665 204.056466c0-33.037441 26.782993-59.81941 59.819411-59.819411 0.044002 0 0.086981 0.00307 0.130983 0.00307v-0.068561h105.968473V94.874811h0.032746a22.807449 22.807449 0 0 1-0.032746-1.215688c0-12.779048 10.360975-23.140023 23.140023-23.140023s23.140023 10.360975 23.140023 23.140023c0 0.408299-0.010233 0.812505-0.031722 1.215688h0.031722v49.297776h280.508696V94.874811h0.032745a22.807449 22.807449 0 0 1-0.032745-1.215688c0-12.779048 10.361999-23.140023 23.140023-23.140023 12.780071 0 23.141046 10.360975 23.141046 23.140023 0 0.408299-0.011256 0.812505-0.032746 1.215688h0.032746v49.297776h106.10048v0.065492c33.035394 0 59.818387 26.780947 59.818387 59.81941h0.130983V283.080264H86.723665v-79.023798z" fill="" p-id="14109"></path></svg><span>2026-12-14</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+     stroke-linecap="round" stroke-linejoin="round" class="feather feather-file-text" style="user-select: text;">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" style="user-select: text;"></path>
+    <polyline points="14 2 14 8 20 8" style="user-select: text;"></polyline>
+    <line x1="16" y1="13" x2="8" y2="13" style="user-select: text;"></line>
+    <line x1="16" y1="17" x2="8" y2="17" style="user-select: text;"></line>
+    <polyline points="10 9 9 9 8 9" style="user-select: text;"></polyline>
+</svg><span>294字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+    <circle cx="12" cy="12" r="9"></circle>
+    <polyline points="12 7 12 12 15 15"></polyline>
+</svg><span>2分钟</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+    <circle cx="12" cy="7" r="4"></circle>
+    <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+</svg><span>helium</span></span>
+      <span class="x-post-meta-item">
+        &nbsp;<svg t="1720840393161" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="18680" width="200" height="200"><path d="M995.125144 559.61812l-415.998603-415.998602A52.986489 52.986489 0 0 0 541.413335 127.99957H338.847348c-3.166656-26.559911-9.286635-51.046495-17.999939-71.333094C299.734146 7.333309 271.154242 0 256.00096 0c-13.939953 0-40.439864 6.339979-61.259794 48.806503-10.473298 21.366595-17.946606 48.966502-21.573261 79.193067H53.334974a53.393154 53.393154 0 0 0-53.333154 53.333154v360.078791a52.986489 52.986489 0 0 0 15.619948 37.713206l415.998602 415.998603a53.333154 53.333154 0 0 0 75.426413 0l26.286579-26.293245 26.286578 26.293245a53.426487 53.426487 0 0 0 16.719944 11.333295 21.333262 21.333262 0 0 0 36.079879 11.293295l382.705381-382.705381a53.399821 53.399821 0 0 0 0-75.426413z m-762.070774-491.998347C241.494342 50.373164 250.667645 42.666523 256.00096 42.666523c5.99998 0 16.573278 9.639968 25.646581 30.806564 6.493312 15.159949 11.333295 33.999886 14.146619 54.526483H216.16776c3.206656-23.419921 9.013303-44.359851 16.88661-60.41313z m243.819181 897.330319a10.666631 10.666631 0 0 1-15.079949 0l-415.998603-415.998603A10.573298 10.573298 0 0 1 42.668343 541.411515V181.332724a10.666631 10.666631 0 0 1 10.666631-10.666631h245.332509c0 47.853173-10.373298 92.15969-27.066575 115.632945-5.926647 8.326639-16.566611 14.186619-22.306592 16.113279C204.041135 314.752276 170.667913 356.218803 170.667913 405.331972c0 58.813136 47.853173 106.666308 106.666309 106.666308s106.666308-47.853173 106.666308-106.666308c0-47.086508-30.666564-87.139707-73.079754-101.246327C330.060711 272.705751 341.334007 223.692582 341.334007 170.666093h72.079758a10.573298 10.573298 0 0 1 7.539974 3.126656l415.998603 415.998603a10.666631 10.666631 0 0 1 0 15.079949zM341.334007 405.331972a63.999785 63.999785 0 1 1-63.999785-63.999785 64.073118 64.073118 0 0 1 63.999785 63.999785z m263.539114 559.61812a10.666631 10.666631 0 0 1-15.079949 0L563.499927 938.663513l303.625647-303.61898a53.399821 53.399821 0 0 0 0-75.426413L478.16688 170.666093h63.246455a10.573298 10.573298 0 0 1 7.539974 3.126656l415.998603 415.998603c0.239999 0.239999 0.466665 0.486665 0.666664 0.746664l0.086667 0.106666a10.666631 10.666631 0 0 1 0 13.373289l-0.086667 0.106666c-0.213333 0.259999-0.439999 0.506665-0.666664 0.746664z" fill="#5C5C66" p-id="18681"></path></svg>
+        <ul class="post-tags-meta" style="display: inline-block;font-size: 14px;">
+            <a href="https://helium-chain.github.io/tags/golang/" target="_blank" rel="noopener">Golang</a>
+            <a href="https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/" target="_blank" rel="noopener">包管理</a>
+        </ul>
+      </span>
+      
+      <span id="busuanzi_container_page_pv" class="x-post-meta-item">
+        &nbsp;<svg t="1720844685710" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="27237" width="200" height="200"><path d="M739.754667 574.08c-121.386667 45.610667-208.469333 169.813333-208.64 316.16 0 33.408 4.693333 65.493333 13.141333 95.914667H94.122667c-26.453333-43.52-41.685333-91.946667-41.685334-143.189334 0-185.173333 192.896-335.104 430.805334-335.104 96.256 0 184.832 24.746667 256.512 66.218667z m-280.490667-114.986667a214.869333 214.869333 0 0 1-214.869333-215.04A215.04 215.04 0 0 1 459.264 28.842667a215.04 215.04 0 0 1 215.04 215.210666 215.04 215.04 0 0 1-215.04 215.04zM974.506667 641.28c9.856 0 17.834667 7.466667 17.834666 16.64v59.989333c-0.341333 8.789333-7.850667 15.786667-17.28 16.085334-9.856 0.341333-18.176-6.826667-18.517333-16.085334v-20.053333l-99.114667 91.093333-0.256 0.256a18.474667 18.474667 0 0 1-14.848 4.352h-0.768a18.176 18.176 0 0 1-9.344-4.608l-0.938666-0.981333-85.930667-80.042667-123.562667 115.072a18.773333 18.773333 0 0 1-25.216 0 15.786667 15.786667 0 0 1 0-23.466666l136.149334-126.848 0.725333-0.597334a18.645333 18.645333 0 0 1 24.362667 0.512l87.253333 81.237334 86.058667-79.232h-21.248c-9.386667-0.298667-16.938667-7.338667-17.28-16.085334-0.341333-9.173333 7.381333-16.896 17.28-17.237333h64.64z m-367.146667 240h48.128c8.874667 0 16.042667 7.168 16.042667 16.042667v72.192a16.042667 16.042667 0 0 1-16.042667 16.042666h-48.128a16.042667 16.042667 0 0 1-16.042667-16.042666v-72.192c0-8.874667 7.210667-16.042667 16.042667-16.042667z m110.805333-106.666667h48.128c8.874667 0 16.042667 7.168 16.042667 16.042667v178.858667a16.042667 16.042667 0 0 1-16.042667 16.042666h-48.128a16.042667 16.042667 0 0 1-16.042666-16.042666v-178.858667c0-8.874667 7.168-16.042667 16.042666-16.042667z m106.538667 80h48.128c8.874667 0 16.042667 7.168 16.042667 16.042667v99.413333a16.042667 16.042667 0 0 1-16.042667 16.042667H824.746667a16.042667 16.042667 0 0 1-16.042667-16.042667v-99.413333c0-8.874667 7.168-16.042667 16.042667-16.042667z m110.165333-80h48.128c8.874667 0 16.042667 7.168 16.042667 16.042667v179.413333a16.042667 16.042667 0 0 1-16.042667 16.042667h-48.128a16.042667 16.042667 0 0 1-16.042666-16.042667v-179.413333c0-8.874667 7.210667-16.042667 16.042666-16.042667z" fill="#999999" p-id="27238"></path></svg>
+        <span id="busuanzi_value_page_pv"></span>
+      </span>
+
+</div>
+  </header> <aside id="toc-container" class="toc-container">
+    <div class="toc">
+        <details  open>
+            <summary accesskey="c" title="(Alt + C)">
+                <span class="details">目录</span>
+            </summary>
+
+            <div class="inner"><ul>
+                    <li>
+                        <a href="#%e4%bb%80%e4%b9%88%e6%97%b6%e5%80%99%e9%9c%80%e8%a6%81-gowork" aria-label="什么时候需要 go.work">什么时候需要 go.work</a></li>
+                    <li>
+                        <a href="#%e4%b8%80%e5%bc%a0%e8%a1%a8%e7%9c%8b%e6%87%82%e4%b8%a4%e8%80%85%e7%9a%84%e5%8c%ba%e5%88%ab" aria-label="一张表看懂两者的区别">一张表看懂两者的区别</a></li>
+                    <li>
+                        <a href="#%e5%90%8c%e4%b8%80%e4%b8%aa%e6%9c%8d%e5%8a%a1%e4%bc%9a%e7%94%a8%e5%93%aa%e4%bb%bd%e4%bb%a3%e7%a0%81" aria-label="同一个服务会用哪份代码">同一个服务会用哪份代码</a><ul>
+                            
+                    <li>
+                        <a href="#%e5%85%88%e7%9c%8b%e6%9c%8d%e5%8a%a1%e8%87%aa%e5%b7%b1%e7%9a%84-gomod" aria-label="先看服务自己的 go.mod">先看服务自己的 go.mod</a></li>
+                    <li>
+                        <a href="#%e6%8a%8a%e4%b8%89%e4%b8%aa%e6%a8%a1%e5%9d%97%e5%8a%a0%e5%85%a5%e5%b7%a5%e4%bd%9c%e5%8c%ba" aria-label="把三个模块加入工作区">把三个模块加入工作区</a></li>
+                    <li>
+                        <a href="#%e7%94%a8%e5%91%bd%e4%bb%a4%e7%a1%ae%e8%ae%a4%e4%be%9d%e8%b5%96%e6%9d%a5%e6%ba%90" aria-label="用命令确认依赖来源">用命令确认依赖来源</a></li></ul>
+                    </li>
+                    <li>
+                        <a href="#%e4%b8%ba%e4%bb%80%e4%b9%88%e8%81%94%e8%b0%83%e9%80%9a%e8%bf%87%e5%8d%95%e7%8b%ac%e6%9e%84%e5%bb%ba%e5%8d%b4%e5%a4%b1%e8%b4%a5" aria-label="为什么联调通过，单独构建却失败">为什么联调通过，单独构建却失败</a></li>
+                    <li>
+                        <a href="#%e5%ae%9e%e9%99%85%e5%bc%80%e5%8f%91%e4%b8%ad%e6%80%8e%e4%b9%88%e9%80%89" aria-label="实际开发中怎么选">实际开发中怎么选</a>
+                    </li>
+                </ul>
+            </div>
+        </details>
+    </div>
+</aside>
+<script>
+    let activeElement;
+    let elements;
+    window.addEventListener('DOMContentLoaded', function (event) {
+        elements = document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
+         
+         activeElement = elements[0];
+         const id = encodeURI(activeElement.getAttribute('id')).toLowerCase();
+         document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
+     }, false);
+
+    window.addEventListener('scroll', () => {
+        
+        activeElement = Array.from(elements).find((element) => {
+            if ((getOffsetTop(element) - window.pageYOffset) > 0 && 
+                (getOffsetTop(element) - window.pageYOffset) < window.innerHeight/2) {
+                return element;
+            }
+        }) || activeElement
+
+        elements.forEach(element => {
+             const id = encodeURI(element.getAttribute('id')).toLowerCase();
+             if (element === activeElement){
+                 document.querySelector(`.inner ul li a[href="#${id}"]`).classList.add('active');
+             } else {
+                 document.querySelector(`.inner ul li a[href="#${id}"]`).classList.remove('active');
+             }
+         })
+     }, false);
+
+    function getOffsetTop(element) {
+        if (!element.getClientRects().length) {
+            return 0;
+        }
+        let rect = element.getBoundingClientRect();
+        let win = element.ownerDocument.defaultView;
+        return rect.top + win.pageYOffset;   
+    }
+</script>
+
+  <div class="post-content"><h2 id="什么时候需要-gowork">什么时候需要 go.work<a hidden class="anchor" aria-hidden="true" href="#什么时候需要-gowork">#</a></h2>
+<p><strong><code>go.mod</code> 记录一个模块独立构建时的依赖要求，<code>go.work</code> 让多个本地模块一起参与构建。</strong> 工作区里的每个模块仍然保留自己的 <code>go.mod</code>。</p>
+<p>假设用户服务和订单服务都使用了公共日志库 <code>common</code>。你在本地给日志加了请求 ID，想同时看看两个服务的输出。</p>
+<ul>
+<li>如果三个目录共用根目录的一份 <code>go.mod</code>，它们都属于同一个模块，修改公共包后重新运行服务即可。</li>
+<li>如果三个目录各有一份 <code>go.mod</code>，只把它们放在一起，两个服务仍可能使用已发布的日志库。Go 1.18 起，可以通过 <code>go.work</code> 让它们直接使用本地源码。</li>
+</ul>
+<p>判断是否需要工作区，先看<strong>要一起修改几个模块</strong>。一个仓库可以包含多个模块，一个工作区也可以跨越多个仓库。</p>
+<h2 id="一张表看懂两者的区别">一张表看懂两者的区别<a hidden class="anchor" aria-hidden="true" href="#一张表看懂两者的区别">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th><code>go.mod</code></th>
+<th><code>go.work</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引入版本</td>
+<td>Go 1.11</td>
+<td>Go 1.18</td>
+</tr>
+<tr>
+<td>文件位置</td>
+<td>模块根目录</td>
+<td>通常放在多个模块的共同上级目录</td>
+</tr>
+<tr>
+<td>核心声明</td>
+<td><code>module</code> 声明模块路径，<code>require</code> 声明依赖版本要求</td>
+<td><code>use</code> 指定参与联调的本地模块目录</td>
+</tr>
+<tr>
+<td>初始化命令</td>
+<td><code>go mod init 模块路径</code></td>
+<td><code>go work init 模块目录...</code></td>
+</tr>
+<tr>
+<td>依赖替换</td>
+<td><code>replace</code> 在该模块作为主模块时生效</td>
+<td><code>replace</code> 在工作区内生效，优先于成员模块的对应替换</td>
+</tr>
+<tr>
+<td>校验文件</td>
+<td><code>go.sum</code> 记录模块依赖的校验和</td>
+<td><code>go.work.sum</code> 补充各成员 <code>go.sum</code> 中缺少的校验和</td>
+</tr>
+<tr>
+<td>Git 管理</td>
+<td>通常与生成的 <code>go.sum</code> 一起提交</td>
+<td>个人联调通常只留在本地，团队统一工作区可按约定提交</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>require</code> 和 <code>use</code> 的区别尤其重要。前者告诉使用者这个模块依赖哪个版本，后者告诉本地 Go 命令哪些目录要作为主模块。给工作区添加一个目录，不会自动给两个服务的 <code>go.mod</code> 补上可发布的依赖版本。</p>
+<h2 id="同一个服务会用哪份代码">同一个服务会用哪份代码<a hidden class="anchor" aria-hidden="true" href="#同一个服务会用哪份代码">#</a></h2>
+<h3 id="先看服务自己的-gomod">先看服务自己的 go.mod<a hidden class="anchor" aria-hidden="true" href="#先看服务自己的-gomod">#</a></h3>
+<p>假设三个模块已经存在，公共库的模块路径为 <code>example.com/common</code>。以下路径和版本用于说明配置，实际操作时换成自己项目的模块路径和可用版本。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">services/
+</span></span><span class="line"><span class="cl">├── common/
+</span></span><span class="line"><span class="cl">│   ├── go.mod
+</span></span><span class="line"><span class="cl">│   └── logger/
+</span></span><span class="line"><span class="cl">│       └── logger.go
+</span></span><span class="line"><span class="cl">├── user-service/
+</span></span><span class="line"><span class="cl">│   ├── go.mod
+</span></span><span class="line"><span class="cl">│   └── main.go
+</span></span><span class="line"><span class="cl">└── order-service/
+</span></span><span class="line"><span class="cl">    ├── go.mod
+</span></span><span class="line"><span class="cl">    └── main.go
+</span></span></code></pre></div><p>以 <code>user-service/go.mod</code> 为例，订单服务也声明了相同的公共库依赖。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">module</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">user</span><span class="o">-</span><span class="n">service</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.22</span><span class="p">.</span><span class="mi">0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">require</span> <span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="o">/</span><span class="n">common</span> <span class="n">v1</span><span class="p">.</span><span class="mf">0.0</span>
+</span></span></code></pre></div><p>两个服务都导入 <code>example.com/common/logger</code>。假设没有其他依赖要求更高版本，也没有配置 <code>replace</code>，独立构建时就会使用 <code>v1.0.0</code>。修改旁边的 <code>common/logger/logger.go</code> 不会改变这个版本的内容。</p>
+<h3 id="把三个模块加入工作区">把三个模块加入工作区<a hidden class="anchor" aria-hidden="true" href="#把三个模块加入工作区">#</a></h3>
+<p>在 <code>services/</code> 目录下执行以下命令。示例使用 Go 1.22 或更高版本。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 首次创建工作区，将公共库和两个服务都加入其中</span>
+</span></span><span class="line"><span class="cl">go work init ./common ./user-service ./order-service
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看新生成的工作区配置</span>
+</span></span><span class="line"><span class="cl">cat go.work
+</span></span></code></pre></div><p>如果已经有 <code>go.work</code>，改用 <code>go work use ./common ./user-service ./order-service</code> 添加目录。生成的文件类似下面这样，<code>go</code> 行随工具链版本变化。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-mod" data-lang="mod"><span class="line"><span class="cl"><span class="n">go</span> <span class="mf">1.22</span><span class="p">.</span><span class="mi">0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">use</span> <span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="p">.</span><span class="o">/</span><span class="n">common</span>
+</span></span><span class="line"><span class="cl">    <span class="p">.</span><span class="o">/</span><span class="n">order</span><span class="o">-</span><span class="n">service</span>
+</span></span><span class="line"><span class="cl">    <span class="p">.</span><span class="o">/</span><span class="n">user</span><span class="o">-</span><span class="n">service</span>
+</span></span><span class="line"><span class="cl"><span class="p">)</span>
+</span></span></code></pre></div><p>现在 <code>common</code> 是工作区的主模块，两个服务都会直接读取它的本地源码。修改日志格式后重新构建即可验证，无需先发布新版本，也无需逐个修改服务的 <code>go.mod</code>。</p>
+<p>工作区还会合并各主模块对外部依赖的版本要求。例如两个服务对同一个第三方模块分别要求至少 <code>v1.2.0</code> 和 <code>v1.5.0</code>，没有其他更高要求或特殊规则时，联调会选用 <code>v1.5.0</code>。具体算法见 <a href="../go-mod/">go.mod 文件详解</a>。</p>
+<h3 id="用命令确认依赖来源">用命令确认依赖来源<a hidden class="anchor" aria-hidden="true" href="#用命令确认依赖来源">#</a></h3>
+<p>从 <code>services/</code> 进入用户服务目录，分别在工作区内外查询同一个包。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 进入用户服务，保证关闭工作区后仍能找到自己的 go.mod</span>
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> user-service
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 确认当前生效的 go.work 路径</span>
+</span></span><span class="line"><span class="cl">go env GOWORK
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 查看联调时读取的日志包目录</span>
+</span></span><span class="line"><span class="cl">go list -f <span class="s1">&#39;{{.Dir}}&#39;</span> example.com/common/logger
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 仅对本次查询关闭工作区，再看日志包来自哪里</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go list -f <span class="s1">&#39;{{.Dir}}&#39;</span> example.com/common/logger
+</span></span></code></pre></div><p>在没有使用 <code>vendor</code> 的情况下，假设项目位于 <code>/home/dev/services</code>，两次查询可能得到以下结果。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">/home/dev/services/common/logger
+</span></span><span class="line"><span class="cl">/home/dev/go/pkg/mod/example.com/common@v1.0.0/logger
+</span></span></code></pre></div><p>第一行指向正在修改的本地源码，第二行指向模块缓存中的发布版本。若关闭工作区后仍指向本地目录，检查服务自己的 <code>go.mod</code> 是否保留了本地 <code>replace</code>。</p>
+<h2 id="为什么联调通过单独构建却失败">为什么联调通过，单独构建却失败<a hidden class="anchor" aria-hidden="true" href="#为什么联调通过单独构建却失败">#</a></h2>
+<p>假设你给本地日志库增加了 <code>logger.WithRequestID</code>，用户服务也调用了它。工作区里的测试可以通过，但已发布的 <code>v1.0.0</code> 还没有这个函数。CI 独立构建时就可能报错。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">undefined: logger.WithRequestID
+</span></span></code></pre></div><p>可以在刚才的 <code>user-service/</code> 目录中提前检查。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 使用工作区中的本地公共库测试</span>
+</span></span><span class="line"><span class="cl">go <span class="nb">test</span> ./...
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 忽略工作区，检查服务能否依靠自己的模块配置通过测试</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go <span class="nb">test</span> ./...
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 独立编译服务及其子包</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go build ./...
+</span></span></code></pre></div><p>如果只有工作区内能通过，先确认公共库的新功能是否已经发布。假设兼容的新版本为 <code>v1.1.0</code>，在使用了新功能的服务目录中执行以下操作。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 将服务依赖更新到包含新函数的发布版本</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go get example.com/common@v1.1.0
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 整理依赖并重新独立测试</span>
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go mod tidy
+</span></span><span class="line"><span class="cl"><span class="nv">GOWORK</span><span class="o">=</span>off go <span class="nb">test</span> ./...
+</span></span></code></pre></div><p>检查并提交服务的 <code>go.mod</code> 和有变化的 <code>go.sum</code>。如果订单服务也用到了新函数，同样需要更新它的依赖。<strong>关闭工作区只会忽略 <code>go.work</code>，不会自动发布本地代码，也不会切换到指定的旧版 Go 工具链。</strong></p>
+<h2 id="实际开发中怎么选">实际开发中怎么选<a hidden class="anchor" aria-hidden="true" href="#实际开发中怎么选">#</a></h2>
+<div class="post-table-scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个项目有多个包，共用一份 <code>go.mod</code></td>
+<td>直接使用模块模式</td>
+</tr>
+<tr>
+<td>一个服务临时调试某个依赖的本地副本</td>
+<td>可以用 <code>replace</code>，提交前检查本地路径</td>
+</tr>
+<tr>
+<td>多个独立模块需要一起修改</td>
+<td>用 <code>go.work</code> 的 <code>use</code> 统一管理</td>
+</tr>
+<tr>
+<td>库准备发布，或服务需要独立部署</td>
+<td>在对应模块中用 <code>GOWORK=off</code> 验证</td>
+</tr>
+<tr>
+<td>团队需要同时保证独立可用和联调兼容</td>
+<td>CI 分别执行独立测试和工作区联调测试</td>
+</tr>
+</tbody>
+</table></div>
+<p>想从空目录开始练习，可以先做 <a href="../use-mod/">Go Modules 实战</a>，再阅读 <a href="../go-work/">go.work 文件</a>、<a href="../work/">go work 命令详解</a> 和<a href="../use-work/">工作区使用</a>。工作区的查找规则和依赖解析细节见 <a href="https://go.dev/ref/mod#workspaces" target="_blank" rel="noopener">Go 官方模块参考</a>。</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://helium-chain.github.io/tags/golang/">Golang</a></li>
+      <li><a href="https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/">包管理</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="prev" href="https://helium-chain.github.io/posts/golang/package/publish-mod/">
+    <span class="title">« 上一页</span>
+    <br>
+    <span>Go 模块版本管理与发布</span>
+  </a>
+  <a class="next" href="https://helium-chain.github.io/posts/golang/package/go-work/">
+    <span class="title">下一页 »</span>
+    <br>
+    <span>go.work 文件</span>
+  </a>
+</nav>
+
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on x"
+            href="https://x.com/intent/tweet/?text=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f&amp;hashtags=golang%2c%e5%8c%85%e7%ae%a1%e7%90%86">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f&amp;title=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af&amp;summary=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af&amp;source=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f&title=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on whatsapp"
+            href="https://api.whatsapp.com/send?text=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af%20-%20https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on telegram"
+            href="https://telegram.me/share/url?text=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af&amp;url=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share go.mod 和 go.work 的区别与使用场景 on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=go.mod%20%e5%92%8c%20go.work%20%e7%9a%84%e5%8c%ba%e5%88%ab%e4%b8%8e%e4%bd%bf%e7%94%a8%e5%9c%ba%e6%99%af&u=https%3a%2f%2fhelium-chain.github.io%2fposts%2fgolang%2fpackage%2fmod-vs-work%2f">
+            <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
+                xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+                <path
+                    d="M449.446 0C483.971 0 512 28.03 512 62.554L512 449.446C512 483.97 483.97 512 449.446 512L62.554 512C28.03 512 0 483.97 0 449.446L0 62.554C0 28.03 28.029 0 62.554 0L449.446 0ZM183.8767 87.9921H121.8427L230.6673 292.4508V424.0079H281.3328V292.4508L390.1575 87.9921H328.1233L256 238.2489z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+    
+    <div class="busuanzi-footer">
+    <span id="busuanzi_container_site_pv">
+        本站总访问量<span id="busuanzi_value_site_pv"></span>次
+    </span>
+    <span id="busuanzi_container_site_uv">
+        本站访客数<span id="busuanzi_value_site_uv"></span>人次
+    </span>
+    </div>
+        <span>© 2026 Helium · 技术笔记与实践</span>  
+    
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link top-link-progress" id="top-link" accesskey="g">
+    <span>0%</span>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    (() => {
+        const link = document.getElementById('top-link');
+        const label = link.querySelector('span');
+        const page = document.scrollingElement || document.documentElement;
+
+        function updateProgress() {
+            const distance = Math.max(0, page.scrollHeight - page.clientHeight);
+            const offset = Math.max(0, Math.min(page.scrollTop, distance));
+            const atBottom = distance > 0 && offset > 0 && distance - offset <= 1;
+            const progress = atBottom ? 100 : distance > 0 ? Math.floor(offset / distance * 100) : 0;
+            const visible = offset >= 100 || atBottom;
+
+            label.textContent = `${progress}%`;
+            link.style.visibility = visible ? 'visible' : 'hidden';
+            link.style.opacity = visible ? '1' : '0';
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        window.addEventListener('pageshow', updateProgress);
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(updateProgress).observe(document.body);
+        }
+        updateProgress();
+    })();
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'Copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'Done';
+            setTimeout(() => {
+                copybutton.innerHTML = 'Copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
