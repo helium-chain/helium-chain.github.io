@@ -12,7 +12,7 @@
     <generator>Hugo -- 0.128.2</generator>
     <language>zh</language>
     <copyright>2026 Helium · 技术笔记与实践</copyright>
-    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://helium-chain.github.io/tags/%E5%8C%85%E7%AE%A1%E7%90%86/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Go 包管理基础</title>
@@ -83,6 +83,13 @@
       <pubDate>Sat, 30 May 2020 00:00:00 +0000</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/package/use-work/</guid>
       <description>用 Go 工作区联调本地模块，验证公共库变更，并在发布前检查服务能否独立构建。</description>
+    </item>
+    <item>
+      <title>本章总结：Go Modules 与工作区</title>
+      <link>https://helium-chain.github.io/posts/golang/package/mod-work-summary/</link>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/package/mod-work-summary/</guid>
+      <description>Go 包管理章末总结，梳理 go.mod、go.sum、go.work 和 go.work.sum 的职责与实际开发流程。</description>
     </item>
   </channel>
 </rss>

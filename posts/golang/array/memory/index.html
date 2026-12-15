@@ -130,8 +130,8 @@
   "keywords": [
     "golang", "数组"
   ],
-  "articleBody": " 数组在内存中是连续分配的，数组的大小保存在数组类型元数据中的。 [3]int 的内存布局 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 // 示例[3]int 数组布局 内存中连续分配 // 地址 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 // |\u003c---a[0]----\u003e| |\u003c-------a[1]------\u003e| |\u003c--------a[2]------\u003e| a := [3]int{0, 1, 2} // a的地址\u0026a也就是当前示例的0即内存的首地址 // 查看a的内存占用大小 int 在64位系统下占8字节 3*8 = 24字节 fmt.Println(unsafe.Sizeof(a)) // 24 // 数组的长度保存在类型元数据中 type arrayType struct { _type // 数组类型结构 elem *_type // 数组元素类型结构 slice *_type // 切片类型结构 len uintptr // 数组长度 } [3]string 的内存布局 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 // 示例[5]string 字符串数组内存布局 // 字符串结构我们是如下 64位操作系统下 // string struct // 字段 类型 大小 示例 // data uintptr 8byte 指向底层数组 如x[0] -\u003e ['h', 'e', 'l', 'l', 'o', '2', '1'] // len int 8byte 记录字符的长度 如x[0] 7 // // | // 0 1 ... 6 7 8 9 ... 14 15 16 17 .. 22 23 24 25 ... 30 31 32 33 .. 39 40 41 42 ... 内存地址byte // | | | | | | | | | | ... // |x[0].data| | x[0].len | | x[1].data | | x[1].len | | x2[2].data | ... // | 8B | | 8B | | 8B | | 8B | | 8B | ... // // 数组的长度记录在数组的类型元数据中 x := [5]string{\"hello21\", \"word\", \"! 1\", \"! 2\", \"! 3\"} // 数组x占用内存大小(字节) 5*16 fmt.Println(unsafe.Sizeof(x))\t// 80 验证[2]string的内存布局。 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 package main import ( \"fmt\" \"unsafe\" ) // array2Str 类 [2]string 内存结构布局 // 因此 数组 直接看成相应的结构体 type array2Str struct { a0Data unsafe.Pointer a0Len int a1Data unsafe.Pointer a1Len int } func main() { a := [2]string{\"hello\", \"world!\"} // 16 * 2 = 32 // 把 a 看成 array2Str 结构体 s := **(**[5]byte)(unsafe.Pointer(\u0026a)) // a[0]; array2Str.p1 fmt.Println(string(s[:]), unsafe.Sizeof(a)) // hello 32 // \u0026array2Str.l1 // 把 a 看成 array2Str 这里比较好理解 a0l := (*int)(unsafe.Pointer(uintptr(unsafe.Pointer(\u0026a)) + unsafe.Sizeof(uintptr(0)))) // len(a[0]) //a0l := (*(*[2]int)(unsafe.Pointer(\u0026a)))[1] // 5 fmt.Println(*a0l) // 5 ss := (*array2Str)(unsafe.Pointer(\u0026a)) fmt.Println(*ss) // {4807271 5 4807756 6} } 数组的按值传参 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 package main import ( \"fmt\" \"unsafe\" ) func main() { a := [2]int{10, 20} // 数组a占用内存大小：16 fmt.Printf(\"数组a占用内存大小：%d\\n\", unsafe.Sizeof(a)) fmt.Printf(\"数组a地址：%p\\n\", \u0026a) x(a) // Output: // 数组a占用内存大小：16 // 数组a地址：0xc00000e0b0 // 数组a占用内存大小：16 // 数组a地址：0xc00000e0d0 // 从数组a的地址可以看出，main函数的栈分配是经挨着的 } func x(a [2]int) { // 数组a占用内存大小：16 fmt.Printf(\"数组a占用内存大小：%d\\n\", unsafe.Sizeof(a)) fmt.Printf(\"数组a地址：%p\", \u0026a) } ",
-  "wordCount" : "450",
+  "articleBody": " 数组在内存中是连续分配的，数组的大小保存在数组类型元数据中的。 [3]int 的内存布局 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 // 示例[3]int 数组布局 内存中连续分配 // 地址 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 // |\u003c---a[0]----\u003e| |\u003c-------a[1]------\u003e| |\u003c--------a[2]------\u003e| a := [3]int{0, 1, 2} // a的地址\u0026a也就是当前示例的0即内存的首地址 // 查看a的内存占用大小 int 在64位系统下占8字节 3*8 = 24字节 fmt.Println(unsafe.Sizeof(a)) // 24 // 数组的长度保存在类型元数据中 type arrayType struct { _type // 数组类型结构 elem *_type // 数组元素类型结构 slice *_type // 切片类型结构 len uintptr // 数组长度 } [3]string 的内存布局 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 // 示例[5]string 字符串数组内存布局 // 字符串结构我们是如下 64位操作系统下 // string struct // 字段 类型 大小 示例 // data uintptr 8byte 指向底层数组 如x[0] -\u003e ['h', 'e', 'l', 'l', 'o', '2', '1'] // len int 8byte 记录字符的长度 如x[0] 7 // // | // 0 1 ... 6 7 8 9 ... 14 15 16 17 .. 22 23 24 25 ... 30 31 32 33 .. 39 40 41 42 ... 内存地址byte // | | | | | | | | | | ... // |x[0].data| | x[0].len | | x[1].data | | x[1].len | | x2[2].data | ... // | 8B | | 8B | | 8B | | 8B | | 8B | ... // // 数组的长度记录在数组的类型元数据中 x := [5]string{\"hello21\", \"word\", \"! 1\", \"! 2\", \"! 3\"} // 数组x占用内存大小(字节) 5*16 fmt.Println(unsafe.Sizeof(x))\t// 80 验证[2]string的内存布局。 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 package main import ( \"fmt\" \"unsafe\" ) // array2Str 类 [2]string 内存结构布局 // 因此 数组 直接看成相应的结构体 type array2Str struct { a0Data unsafe.Pointer a0Len int a1Data unsafe.Pointer a1Len int } func main() { a := [2]string{\"hello\", \"world!\"} // 16 * 2 = 32 // 把 a 看成 array2Str 结构体 s := **(**[5]byte)(unsafe.Pointer(\u0026a)) // a[0]; array2Str.p1 fmt.Println(string(s[:]), unsafe.Sizeof(a)) // hello 32 // \u0026array2Str.l1 // 把 a 看成 array2Str 这里比较好理解 a0l := (*int)( unsafe.Pointer( uintptr(unsafe.Pointer(\u0026a)) + unsafe.Sizeof(uintptr(0)), ), ) // len(a[0]) //a0l := (*(*[2]int)(unsafe.Pointer(\u0026a)))[1] // 5 fmt.Println(*a0l) // 5 ss := (*array2Str)(unsafe.Pointer(\u0026a)) fmt.Println(*ss) // {4807271 5 4807756 6} } 数组的按值传参 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 package main import ( \"fmt\" \"unsafe\" ) func main() { a := [2]int{10, 20} // 数组a占用内存大小：16 fmt.Printf(\"数组a占用内存大小：%d\\n\", unsafe.Sizeof(a)) fmt.Printf(\"数组a地址：%p\\n\", \u0026a) x(a) // Output: // 数组a占用内存大小：16 // 数组a地址：0xc00000e0b0 // 数组a占用内存大小：16 // 数组a地址：0xc00000e0d0 // 从数组a的地址可以看出，main函数的栈分配是紧挨着的 } func x(a [2]int) { // 数组a占用内存大小：16 fmt.Printf(\"数组a占用内存大小：%d\\n\", unsafe.Sizeof(a)) fmt.Printf(\"数组a地址：%p\", \u0026a) } ",
+  "wordCount" : "459",
   "inLanguage": "zh",
   "image": "https://helium-chain.github.io/favicon-32x32.png","datePublished": "2020-07-25T00:00:00Z",
   "dateModified": "2024-02-21T00:00:00Z",
@@ -260,7 +260,7 @@
     <line x1="16" y1="13" x2="8" y2="13" style="user-select: text;"></line>
     <line x1="16" y1="17" x2="8" y2="17" style="user-select: text;"></line>
     <polyline points="10 9 9 9 8 9" style="user-select: text;"></polyline>
-</svg><span>450字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
+</svg><span>459字</span></span>&nbsp;<span class="x-post-meta-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"
      stroke-linecap="round" stroke-linejoin="round">
     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
     <circle cx="12" cy="12" r="9"></circle>
@@ -472,6 +472,11 @@
 </span><span class="lnt">33
 </span><span class="lnt">34
 </span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
 </span></code></pre></td>
 <td class="lntd">
 <pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="kn">package</span> <span class="nx">main</span>
@@ -500,7 +505,12 @@
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>
 </span></span><span class="line"><span class="cl">    <span class="c1">// &amp;array2Str.l1
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">// 把 a 看成 array2Str 这里比较好理解
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="nx">a0l</span> <span class="o">:=</span> <span class="p">(</span><span class="o">*</span><span class="kt">int</span><span class="p">)(</span><span class="nx">unsafe</span><span class="p">.</span><span class="nf">Pointer</span><span class="p">(</span><span class="nb">uintptr</span><span class="p">(</span><span class="nx">unsafe</span><span class="p">.</span><span class="nf">Pointer</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">a</span><span class="p">))</span> <span class="o">+</span> <span class="nx">unsafe</span><span class="p">.</span><span class="nf">Sizeof</span><span class="p">(</span><span class="nb">uintptr</span><span class="p">(</span><span class="mi">0</span><span class="p">))))</span> <span class="c1">// len(a[0])
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="nx">a0l</span> <span class="o">:=</span> <span class="p">(</span><span class="o">*</span><span class="kt">int</span><span class="p">)(</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">unsafe</span><span class="p">.</span><span class="nf">Pointer</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">            <span class="nb">uintptr</span><span class="p">(</span><span class="nx">unsafe</span><span class="p">.</span><span class="nf">Pointer</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">a</span><span class="p">))</span> <span class="o">+</span> 
+</span></span><span class="line"><span class="cl">            <span class="nx">unsafe</span><span class="p">.</span><span class="nf">Sizeof</span><span class="p">(</span><span class="nb">uintptr</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+</span></span><span class="line"><span class="cl">        <span class="p">),</span>
+</span></span><span class="line"><span class="cl">    <span class="p">)</span> <span class="c1">// len(a[0])
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">//a0l := (*(*[2]int)(unsafe.Pointer(&amp;a)))[1] // 5
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>
 </span></span><span class="line"><span class="cl">    <span class="nx">fmt</span><span class="p">.</span><span class="nf">Println</span><span class="p">(</span><span class="o">*</span><span class="nx">a0l</span><span class="p">)</span> <span class="c1">// 5
@@ -571,7 +581,7 @@
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">// 数组a占用内存大小：16
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="c1">// 数组a地址：0xc00000e0d0
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span>    
-</span></span><span class="line"><span class="cl">    <span class="c1">// 从数组a的地址可以看出，main函数的栈分配是经挨着的
+</span></span><span class="line"><span class="cl">    <span class="c1">// 从数组a的地址可以看出，main函数的栈分配是紧挨着的
 </span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span>
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl"><span class="kd">func</span> <span class="nf">x</span><span class="p">(</span><span class="nx">a</span> <span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="kt">int</span><span class="p">)</span> <span class="p">{</span>
