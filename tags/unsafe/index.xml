@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Unsafe on Helium</title>
+    <link>https://helium-chain.github.io/tags/unsafe/</link>
+    <description>Recent content in Unsafe on Helium</description>
+    <image>
+      <title>Helium</title>
+      <url>https://helium-chain.github.io/favicon-32x32.png</url>
+      <link>https://helium-chain.github.io/favicon-32x32.png</link>
+    </image>
+    <generator>Hugo -- 0.128.2</generator>
+    <language>zh</language>
+    <copyright>2026 Helium · 技术笔记与实践</copyright>
+    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <atom:link href="https://helium-chain.github.io/tags/unsafe/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>unsafe 指针与内存拷贝</title>
+      <link>https://helium-chain.github.io/posts/golang/stdlib/unsafe/unsafe/</link>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/stdlib/unsafe/unsafe/</guid>
+      <description>从一个含指针的结构体出发，理解字段偏移、指针写入和 GC 写屏障，学习如何安全地复制结构体与切片。</description>
+    </item>
+  </channel>
+</rss>

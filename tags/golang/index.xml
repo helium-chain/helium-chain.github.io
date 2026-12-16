@@ -12,7 +12,7 @@
     <generator>Hugo -- 0.128.2</generator>
     <language>zh</language>
     <copyright>2026 Helium · 技术笔记与实践</copyright>
-    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://helium-chain.github.io/tags/golang/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Install Golang</title>
@@ -468,6 +468,13 @@
       <pubDate>Sat, 20 Jul 2024 21:59:40 +0800</pubDate>
       <guid>https://helium-chain.github.io/posts/golang/netpoll/epoll/</guid>
       <description>💥本文章所有相关go代码参考自go 1.18&#43;版本</description>
+    </item>
+    <item>
+      <title>unsafe 指针与内存拷贝</title>
+      <link>https://helium-chain.github.io/posts/golang/stdlib/unsafe/unsafe/</link>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0800</pubDate>
+      <guid>https://helium-chain.github.io/posts/golang/stdlib/unsafe/unsafe/</guid>
+      <description>从一个含指针的结构体出发，理解字段偏移、指针写入和 GC 写屏障，学习如何安全地复制结构体与切片。</description>
     </item>
     <item>
       <title>sync.Pool</title>
